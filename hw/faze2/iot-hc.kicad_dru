@@ -1,0 +1,13 @@
+(version 1)
+(rule "USB par - mezera 0,15"
+	(condition "A.NetClass == 'USB' && B.NetClass == 'USB'")
+	(constraint clearance (min 0.15 mm))
+)
+(rule "THT rucne pajene - vule 0,3 (P12)"
+	(condition "A.Pad_Type == 'Through-hole' && (A.memberOfFootprint('A1') || A.memberOfFootprint('J5') || A.memberOfFootprint('J6') || A.memberOfFootprint('JP?'))")
+	(constraint clearance (min 0.3mm))
+)
+(rule "P9 dily pod Picem (A1) - prekryv dvorku povolen"
+	(constraint courtyard_clearance (min -1mm))
+	(condition "(A.Reference == 'A1' || B.Reference == 'A1') && (A.Reference == 'C3' || B.Reference == 'C3' || A.Reference == 'R20' || B.Reference == 'R20' || A.Reference == 'R21' || B.Reference == 'R21')")
+)

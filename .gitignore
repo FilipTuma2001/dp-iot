@@ -1,0 +1,22 @@
+# prihlasovaci udaje -- nikdy necommitovat
+secrets.py
+.env
+*.pem
+!digicert_g2.pem
+
+# identifikatory SIM karty a site, surova mereni
+mno_profiles.json
+logs/
+
+# Python
+__pycache__/
+*.pyc
+
+# KiCad
+*.kicad_prl
+*-backups/
+fp-info-cache
+~*.lck
+
+# build firmwaru
+uf2_*/

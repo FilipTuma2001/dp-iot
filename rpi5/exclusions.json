@@ -1,0 +1,13 @@
+{
+  "_about": "Data sections that must not count (SPEC_fw1104 T2). ONE list for the dashboards (refactor_dashboards_1103.py generates the Flux filter, line // @EXCLUSIONS) and the daily check (denni_kontrola.py). Times UTC, from/to inclusive. plmn/rat = the LABEL of the data, measurements = which ones. A new entry -> regenerate the dashboards and re-import.",
+  "exclusions": [
+    {
+      "from": "2026-09-29T10:31:00Z",
+      "to": "2026-09-29T10:57:00Z",
+      "plmn": "23001",
+      "rat": "catm",
+      "measurements": ["range_probe", "range_summary", "profile"],
+      "why": "11.03b: after a watchdog reset the slot 23001/catm was resumed without a lock (COPS=0); mode C measured Vodafone 23003 (S4 of 11.04)"
+    }
+  ]
+}

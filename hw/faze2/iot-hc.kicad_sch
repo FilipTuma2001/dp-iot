@@ -1,0 +1,1918 @@
+(kicad_sch
+	(version 20260306)
+	(generator "eeschema")
+	(generator_version "10.0")
+	(uuid "52b4d7b8-1fbc-4b61-a45b-3a771f6242bd")
+	(paper "A3")
+	(title_block
+		(title "IoT Health Checker")
+		(date "2026-11-07")
+		(rev "2A")
+		(company "Brno University of Technology")
+	)
+	(lib_symbols
+		(symbol "Mechanical:MountingHole_Pad"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 1.016)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom no)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "H"
+				(at 0 6.35 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "MountingHole_Pad"
+				(at 0 4.445 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Mounting Hole with connection"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "mounting hole"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "MountingHole*Pad*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "MountingHole_Pad_0_1"
+				(circle
+					(center 0 1.27)
+					(radius 1.27)
+					(stroke
+						(width 1.27)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "MountingHole_Pad_1_1"
+				(pin input line
+					(at 0 -2.54 90)
+					(length 2.54)
+					(name "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "power:GND"
+			(power global)
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "#PWR"
+				(at 0 -6.35 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "GND"
+				(at 0 -3.81 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "global power"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "GND_0_1"
+				(polyline
+					(pts
+						(xy 0 0) (xy 0 -1.27) (xy 1.27 -1.27) (xy 0 -2.54) (xy -1.27 -1.27) (xy 0 -1.27)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "GND_1_1"
+				(pin power_in line
+					(at 0 0 270)
+					(length 0)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+	)
+	(rectangle
+		(start 13.97 49.53)
+		(end 87.63 116.84)
+		(stroke
+			(width 0.3)
+			(type dash)
+			(color 21 101 192 1)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "81455f37-4bb7-4ba8-a560-05f717e3fc94")
+	)
+	(text "STATE AFTER RESET"
+		(exclude_from_sim no)
+		(at 170.18 85.09 0)
+		(effects
+			(font
+				(size 2.54 2.54)
+				(thickness 0.508)
+				(bold yes)
+				(color 21 101 192 1)
+			)
+			(justify left)
+		)
+		(uuid "2c902310-e3f9-4a3d-a58e-85a905997592")
+	)
+	(text "OVERVIEW"
+		(exclude_from_sim no)
+		(at 170.18 17.78 0)
+		(effects
+			(font
+				(size 2.54 2.54)
+				(thickness 0.508)
+				(bold yes)
+				(color 21 101 192 1)
+			)
+			(justify left)
+		)
+		(uuid "635727fc-e182-4615-bd2a-6fcc14c98b52")
+	)
+	(text "JUMPERS"
+		(exclude_from_sim no)
+		(at 170.18 66.04 0)
+		(effects
+			(font
+				(size 2.54 2.54)
+				(thickness 0.508)
+				(bold yes)
+				(color 21 101 192 1)
+			)
+			(justify left)
+		)
+		(uuid "680180e0-b8d9-4e17-979d-b6a23e0ae87d")
+	)
+	(text "MOUNTING HOLES"
+		(exclude_from_sim no)
+		(at 14.986 52.578 0)
+		(effects
+			(font
+				(size 2.54 2.54)
+				(thickness 0.508)
+				(bold yes)
+				(color 21 101 192 1)
+			)
+			(justify left)
+		)
+		(uuid "8c4a866d-532d-4079-87a0-d01240fdb282")
+	)
+	(text "PICO 2 W GPIO MAP"
+		(exclude_from_sim no)
+		(at 12.7 124.46 0)
+		(effects
+			(font
+				(size 2.54 2.54)
+				(thickness 0.508)
+				(bold yes)
+				(color 21 101 192 1)
+			)
+			(justify left)
+		)
+		(uuid "9ebcb3e3-66e3-450e-b2f7-a25015aff368")
+	)
+	(text "POWER TREE"
+		(exclude_from_sim no)
+		(at 170.18 43.18 0)
+		(effects
+			(font
+				(size 2.54 2.54)
+				(thickness 0.508)
+				(bold yes)
+				(color 21 101 192 1)
+			)
+			(justify left)
+		)
+		(uuid "aa649ca9-5126-459a-97d1-672781391357")
+	)
+	(text "ASSEMBLY"
+		(exclude_from_sim no)
+		(at 170.18 102.87 0)
+		(effects
+			(font
+				(size 2.54 2.54)
+				(thickness 0.508)
+				(bold yes)
+				(color 21 101 192 1)
+			)
+			(justify left)
+		)
+		(uuid "b8bbbe58-5109-4010-b513-9ed726aa2ec5")
+	)
+	(text_box "Pull resistors keep a safe state while the Pico is in reset or not fitted: modem switch U4 OFF (R26), AUX switch U7 OFF (R58), converter ON (R31; Q2 held off by R39), charging ENABLED (R46), PERST# released (R8), PWRKEY_EXT FET off (R55).\nFW: before MDM_PWR_EN goes low, set GP0, GP3, GP8 as inputs (no back-powering of the card through UART / DTR)."
+		(exclude_from_sim no)
+		(at 170.18 87.63 0)
+		(size 236.22 8.89)
+		(margins 0.635 0.635 0.635 0.635)
+		(stroke
+			(width 0)
+			(type dash)
+		)
+		(fill
+			(type none)
+		)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left top)
+		)
+		(uuid "0b157637-e5ec-4352-8d22-d5c86d71be2a")
+	)
+	(text_box "NET\nMDM_TXD\nMDM_RXD\nMDM_CTS\nMDM_RTS\nI2C_SDA\nI2C_SCL\nMDM_PWR_EN\nMDM_RST\nMDM_DTR\nMDM_RI\nMDM_LED\nEXP_IO1\nINA_ALERT\nEXP_IO2\n-\nMDM_P1_DRV\nCHG_N\nPGOOD_N\nCHG_DIS\nBUCK_PG\nBTN_USER\nLED_STAT\n-\nBUCK_DIS\nAUX_EN\nADC_VBAT\nRUN"
+		(exclude_from_sim no)
+		(at 26.67 127 0)
+		(size 27.94 59.69)
+		(margins 0.635 0.635 0.635 0.635)
+		(stroke
+			(width 0)
+			(type dash)
+		)
+		(fill
+			(type none)
+		)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left top)
+		)
+		(uuid "2208a8e4-d510-4a3b-93c9-0fb9cbe97830")
+	)
+	(text_box "GPIO\nGP0\nGP1\nGP2\nGP3\nGP4\nGP5\nGP6\nGP7\nGP8\nGP9\nGP10\nGP11\nGP12\nGP13\nGP14\nGP15\nGP16\nGP17\nGP18\nGP19\nGP20\nGP21\nGP22\nGP26\nGP27\nGP28\nRUN"
+		(exclude_from_sim no)
+		(at 12.7 127 0)
+		(size 13.97 59.69)
+		(margins 0.635 0.635 0.635 0.635)
+		(stroke
+			(width 0)
+			(type dash)
+		)
+		(fill
+			(type none)
+		)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left top)
+		)
+		(uuid "2f09cc5a-9644-41f9-8981-7aac13c92a09")
+	)
+	(text_box "IoT Health Checker - battery-powered NB-IoT / LTE-M measurement node. It checks that network features work in both directions (attach, uplink, downlink), reads the PSM / eDRX timers and the inactivity timer granted by the operator, logs radio KPIs (RSRP, RSRQ, SINR, Cell ID) and measures the modem's current and energy in every phase of a connection. Data goes to Azure IoT Hub (MQTT, CoAP).\nSheet 1 Power: USB-C charging, 18650 cell + protection, buck-boost for the modem, load switches, INA228 current monitor.\nSheet 2 Modem: BG95-M3 Mini PCIe card (LTE-M, NB-IoT, GNSS), SIM, modem USB-C, UART, card control.\nSheet 3 MCU: Raspberry Pi Pico 2 W, BME280 sensor, battery ADC, buttons, LEDs, expansion header J5.\nHierarchical pins on the sheet symbols = control signals between sheets; supply nets are global power symbols (3V3_P, 3V3_AUX, 3V3_BUCK, 3V3_MDM, 3V3_MDM_SW, VSYS, VBAT, VBUS).\nMaster's thesis, Filip Tůma, Brno University of Technology (FEEC), 2026. PCB 2A rev. 1: 100 × 100 mm, 4 layers (JLC04161H-3313A), assembled by JLCPCB."
+		(exclude_from_sim no)
+		(at 170.18 20.32 0)
+		(size 236.22 16.51)
+		(margins 0.635 0.635 0.635 0.635)
+		(stroke
+			(width 0)
+			(type dash)
+		)
+		(fill
+			(type none)
+		)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left top)
+		)
+		(uuid "43efb001-9c9c-49b6-aa53-706ae28bfc14")
+	)
+	(text_box "JPn = 2.54 mm header for an ammeter / PPK2 (DNP, hand-fitted), JPn+5 = solder jumper in parallel. Solder jumpers JP6-JP10 are OPEN as manufactured -> close the solder jumper or fit a header link before power-up.\nJP5|JP10 battery (BAT_PROT -> VBAT), JP4|JP9 whole system (SYS_BQ -> SYS), JP3|JP8 converter input (SYS -> SYS_BUCK), JP2|JP7 switch + card (3V3_BUCK -> 3V3_BUCK_IN), JP1|JP6 card only (3V3_MDM_SW -> 3V3_MDM_SH, change with U4 off).\nBridged by default (cut to open): JP11 SYS -> Pico VSYS, JP12 Pico 3V3 -> 3V3_P, JP13 (bottom side) 3V3_P -> modem LED D2."
+		(exclude_from_sim no)
+		(at 170.18 68.58 0)
+		(size 236.22 10.16)
+		(margins 0.635 0.635 0.635 0.635)
+		(stroke
+			(width 0)
+			(type dash)
+		)
+		(fill
+			(type none)
+		)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left top)
+		)
+		(uuid "4a916984-13f0-4e23-9772-b449308bf6ab")
+	)
+	(text_box "USB-C J2 (5 V) -> BQ24075 -> SYS_BQ (USB or cell, max. 5.6 V)\n18650 -> F1 3 A -> Q4 (reverse polarity) -> DW01A / FS8205A (protection) -> BAT_PROT -> JP5|JP10 -> VBAT -> BQ24075 BAT (charge 0.49 A to 4.20 V)\nSYS_BQ -> JP4|JP9 -> SYS -> JP3|JP8 -> SYS_BUCK -> TPS63070 buck-boost -> 3V3_BUCK (3.31 V, modem only)\n3V3_BUCK -> JP2|JP7 -> 3V3_BUCK_IN -> U4 TPS22975 (MDM_PWR_EN) -> 3V3_MDM_SW -> JP1|JP6 -> 3V3_MDM_SH -> R22 30 mΩ (INA228) -> 3V3_MDM -> BG95 card\nSYS -> JP11 -> SYS_PICO -> D1 -> VSYS -> Pico regulator -> JP12 -> 3V3_P (Pico, INA228, pull-ups, LEDs)\n3V3_P -> U7 TPS22975 (AUX_EN) -> 3V3_AUX -> BME280 VDD, J5 (via R65)"
+		(exclude_from_sim no)
+		(at 170.18 45.72 0)
+		(size 236.22 13.97)
+		(margins 0.635 0.635 0.635 0.635)
+		(stroke
+			(width 0)
+			(type dash)
+		)
+		(fill
+			(type none)
+		)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left top)
+		)
+		(uuid "849d1950-7765-4bdc-aba2-124115dbb8eb")
+	)
+	(text_box "FUNCTION\nUART0 TX -> card UART_RX (pin 11) via R10 1 kΩ\nUART0 RX <- card UART_TX (pin 13)\nUART0 CTS <- card UART_RTS (pin 25)\nUART0 RTS -> card UART_CTS (pin 23) via R18 1 kΩ\nI2C0: INA228 0x40, BME280 0x76, J5\nI2C0\nU4 ON = modem power (R26 pull-down)\nQ1 -> PERST# (pin 22), high = reset\ncard DTR (pin 31) via R17 1 kΩ, sleep control\ncard RI (pin 17) via R14 1 kΩ, R16 pull-up, wake-up\ncard LED_WWAN# (pin 42), R15 pull-up\nJ5 pin 5\nINA228 ALERT, R33 pull-up\nJ5 pin 6\nTP28 (spare)\nQ3 -> PWRKEY_EXT pad (R57 DNP)\nBQ24075 /CHG, low = charging\nBQ24075 /PGOOD, low = USB power OK\nBQ24075 /CE, high = charging off (R46 pull-down)\nTPS63070 PG, high = 3V3_BUCK OK\nSW2, low = pressed (R63 pull-up, C34)\nD5 status LED, high = on\nTP26 (spare)\nQ2 -> TPS63070 EN, high = converter off (R39 pull-down)\nU7 ON = 3V3_AUX (BME280, J5), R58 pull-down\nADC2 = VBAT / 2 (R20 / R21 470 kΩ)\nSW3 RESET"
+		(exclude_from_sim no)
+		(at 54.61 127 0)
+		(size 104.14 59.69)
+		(margins 0.635 0.635 0.635 0.635)
+		(stroke
+			(width 0)
+			(type dash)
+		)
+		(fill
+			(type none)
+		)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left top)
+		)
+		(uuid "8c725ce7-b2ba-414b-93da-2dabdb362c30")
+	)
+	(text_box "JLCPCB fits all SMD parts on the top side. Hand-fitted (DNP in BOM): A1 Pico sockets, J5, J6, headers JP1-JP5.\nOptions not fitted: R2, R3 (never fit), R7, R32, R40, R50, R57, R64, C9.\nBefore use: 18650 cell (check polarity in BT1), BG95-M3 card + LTE / GNSS antennas, SIM; close JP6-JP10 or fit header links."
+		(exclude_from_sim no)
+		(at 170.18 105.41 0)
+		(size 236.22 8.89)
+		(margins 0.635 0.635 0.635 0.635)
+		(stroke
+			(width 0)
+			(type dash)
+		)
+		(fill
+			(type none)
+		)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left top)
+		)
+		(uuid "a1c5d9de-9907-470a-8b02-47843b0d4373")
+	)
+	(wire
+		(pts
+			(xy 110.49 34.29) (xy 111.76 34.29)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "0b4158d2-96e1-47d5-b4b9-17db771dd502")
+	)
+	(wire
+		(pts
+			(xy 60.96 92.71) (xy 60.96 96.52)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "0e2edf89-bea8-400c-9007-e8d5111f54d1")
+	)
+	(wire
+		(pts
+			(xy 110.49 26.67) (xy 111.76 26.67)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "222b0659-e48f-406f-99ca-a9b797f3827c")
+	)
+	(wire
+		(pts
+			(xy 110.49 16.51) (xy 111.76 16.51)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "5763e2c9-d550-4816-bf12-324af18e2a1d")
+	)
+	(wire
+		(pts
+			(xy 60.96 72.39) (xy 60.96 76.2)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "63ca54c1-5269-422c-9d83-8555f900cc41")
+	)
+	(wire
+		(pts
+			(xy 59.69 31.75) (xy 60.96 31.75)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "7235dd80-53ee-42c6-b0f0-8081de1da707")
+	)
+	(wire
+		(pts
+			(xy 110.49 24.13) (xy 111.76 24.13)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "77cd7630-a430-48c2-b09b-9f0550dd7555")
+	)
+	(wire
+		(pts
+			(xy 59.69 26.67) (xy 60.96 26.67)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "802e2697-849b-413b-a217-02f761e1a919")
+	)
+	(wire
+		(pts
+			(xy 59.69 19.05) (xy 60.96 19.05)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "8324a24d-9a4e-48ae-a4b6-7d5f57ee22f6")
+	)
+	(wire
+		(pts
+			(xy 59.69 34.29) (xy 60.96 34.29)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "9187fde4-d9c3-4f1e-9b12-03459d8ac094")
+	)
+	(wire
+		(pts
+			(xy 110.49 21.59) (xy 111.76 21.59)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "954b4a40-fbdf-4a20-ad36-ad2182a248b7")
+	)
+	(wire
+		(pts
+			(xy 110.49 19.05) (xy 111.76 19.05)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "ab32b830-365f-4a4e-bf3b-cdc7160827cf")
+	)
+	(wire
+		(pts
+			(xy 59.69 39.37) (xy 60.96 39.37)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "ac026a9a-eed6-4f92-9f5f-a955aa0bd611")
+	)
+	(wire
+		(pts
+			(xy 110.49 29.21) (xy 111.76 29.21)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "b0196900-ddea-4b16-b97b-a536d3a636c3")
+	)
+	(wire
+		(pts
+			(xy 33.02 72.39) (xy 33.02 76.2)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "bbd5a53c-cfff-427f-96a3-75aab2fee5d2")
+	)
+	(wire
+		(pts
+			(xy 59.69 29.21) (xy 60.96 29.21)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "bdbcfbff-50de-4094-951d-ca970c1ef6cb")
+	)
+	(wire
+		(pts
+			(xy 59.69 24.13) (xy 60.96 24.13)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c9e53c85-3d26-4aaa-a713-6cff2bedbeed")
+	)
+	(wire
+		(pts
+			(xy 110.49 36.83) (xy 111.76 36.83)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "cc5e90c5-2f03-42fc-8024-fa870322a357")
+	)
+	(wire
+		(pts
+			(xy 59.69 36.83) (xy 60.96 36.83)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d8ab842e-16b5-44ea-8814-7f90a5a1138f")
+	)
+	(wire
+		(pts
+			(xy 110.49 31.75) (xy 111.76 31.75)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "daa5cc1b-10bb-4ff2-90c0-961737880162")
+	)
+	(wire
+		(pts
+			(xy 59.69 21.59) (xy 60.96 21.59)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e0b90237-0fc5-4829-9bad-26fc93c06dd2")
+	)
+	(wire
+		(pts
+			(xy 33.02 92.71) (xy 33.02 96.52)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e70f41e1-7a89-46d6-bb6a-a9ab1d685a4f")
+	)
+	(wire
+		(pts
+			(xy 59.69 16.51) (xy 60.96 16.51)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "fa9e5d1b-4e68-49a1-805c-1fb4edd3d789")
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 33.02 76.2 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "16d91fe3-5b2d-43ce-b183-14ba53888ce0")
+		(property "Reference" "#PWR0101"
+			(at 33.02 82.55 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 33.02 81.28 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 33.02 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 33.02 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 33.02 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "2c2b11fd-c5e2-4ef1-aab1-9169ddaca752")
+		)
+		(instances
+			(project "iot-hc"
+				(path "/52b4d7b8-1fbc-4b61-a45b-3a771f6242bd"
+					(reference "#PWR0101")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Mechanical:MountingHole_Pad")
+		(at 60.96 90.17 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "40cca359-fd11-4228-8f97-27afe5ed83c4")
+		(property "Reference" "H4"
+			(at 63.5 87.6299 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "MountingHole_Pad"
+			(at 63.5 90.1699 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "MountingHole:MountingHole_3.2mm_M3_Pad_Via"
+			(at 60.96 90.17 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 60.96 90.17 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Mounting Hole with connection"
+			(at 60.96 90.17 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "812ac191-e431-499f-b05a-98f3edd823eb")
+		)
+		(instances
+			(project "iot-hc"
+				(path "/52b4d7b8-1fbc-4b61-a45b-3a771f6242bd"
+					(reference "H4")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Mechanical:MountingHole_Pad")
+		(at 60.96 69.85 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "7e6dc7c9-5a12-4f66-a300-91668a47ba77")
+		(property "Reference" "H2"
+			(at 63.5 67.3099 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "MountingHole_Pad"
+			(at 63.5 69.8499 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "MountingHole:MountingHole_3.2mm_M3_Pad_Via"
+			(at 60.96 69.85 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 60.96 69.85 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Mounting Hole with connection"
+			(at 60.96 69.85 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "c8b6aedd-b32a-429c-9627-4341010a8941")
+		)
+		(instances
+			(project "iot-hc"
+				(path "/52b4d7b8-1fbc-4b61-a45b-3a771f6242bd"
+					(reference "H2")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 60.96 76.2 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "85bb24e3-407b-492f-bc5c-2d5d89708ac4")
+		(property "Reference" "#PWR0102"
+			(at 60.96 82.55 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 60.96 81.28 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 60.96 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 60.96 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 60.96 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "7d6a4c2e-33c4-438a-afb3-8138f8207a17")
+		)
+		(instances
+			(project "iot-hc"
+				(path "/52b4d7b8-1fbc-4b61-a45b-3a771f6242bd"
+					(reference "#PWR0102")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Mechanical:MountingHole_Pad")
+		(at 33.02 90.17 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "89bb44c2-4710-4396-9b67-784f8d7031be")
+		(property "Reference" "H3"
+			(at 35.56 87.6299 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "MountingHole_Pad"
+			(at 35.56 90.1699 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "MountingHole:MountingHole_3.2mm_M3_Pad_Via"
+			(at 33.02 90.17 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 33.02 90.17 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Mounting Hole with connection"
+			(at 33.02 90.17 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "aaf84ac7-427d-4381-b3c6-6c1802373c46")
+		)
+		(instances
+			(project "iot-hc"
+				(path "/52b4d7b8-1fbc-4b61-a45b-3a771f6242bd"
+					(reference "H3")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 60.96 96.52 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "abc161b1-9b45-4ec7-9fbf-db9d47313814")
+		(property "Reference" "#PWR0104"
+			(at 60.96 102.87 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 60.96 101.6 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 60.96 96.52 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 60.96 96.52 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 60.96 96.52 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "6d0c5f20-c070-4234-a1d8-b2a51146ee65")
+		)
+		(instances
+			(project "iot-hc"
+				(path "/52b4d7b8-1fbc-4b61-a45b-3a771f6242bd"
+					(reference "#PWR0104")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Mechanical:MountingHole_Pad")
+		(at 33.02 69.85 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "b8ef2208-c8c9-432c-9402-be26ce379094")
+		(property "Reference" "H1"
+			(at 35.56 67.3099 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "MountingHole_Pad"
+			(at 35.56 69.8499 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "MountingHole:MountingHole_3.2mm_M3_Pad_Via"
+			(at 33.02 69.85 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 33.02 69.85 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Mounting Hole with connection"
+			(at 33.02 69.85 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "ebb57cc9-eee2-4303-b46f-9728203eb8a5")
+		)
+		(instances
+			(project "iot-hc"
+				(path "/52b4d7b8-1fbc-4b61-a45b-3a771f6242bd"
+					(reference "H1")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 33.02 96.52 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "fa3aff02-2836-4e3b-baa9-b6d6bc55b795")
+		(property "Reference" "#PWR0103"
+			(at 33.02 102.87 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 33.02 101.6 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 33.02 96.52 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 33.02 96.52 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 33.02 96.52 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "08555fc8-0527-48d0-bff9-4ede9b78708e")
+		)
+		(instances
+			(project "iot-hc"
+				(path "/52b4d7b8-1fbc-4b61-a45b-3a771f6242bd"
+					(reference "#PWR0103")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(sheet
+		(at 12.7 15.24)
+		(size 46.99 25.4)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "0a2ae054-ee61-434f-aef0-3041bbcb85ad")
+		(property "Sheetname" "Power"
+			(at 12.7 14.5284 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.254)
+					(bold yes)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "napajeni.kicad_sch"
+			(at 12.7 41.5166 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 2 2)
+					(thickness 0.4)
+					(bold yes)
+				)
+				(justify left top)
+			)
+		)
+		(pin "AUX_EN" input
+			(at 59.69 19.05 0)
+			(uuid "b9630460-1f75-467f-8485-e52c097aa10b")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "BUCK_DIS" input
+			(at 59.69 21.59 0)
+			(uuid "63599f8b-7cd7-47cb-a622-3086ac3598ab")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "BUCK_PG" output
+			(at 59.69 26.67 0)
+			(uuid "9d759ca6-6253-4059-bcd1-58ace1d1668f")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "CHG_DIS" input
+			(at 59.69 24.13 0)
+			(uuid "95a7fdb8-b0ea-4e4f-9fc7-b048c8cf5e5f")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "CHG_N" output
+			(at 59.69 29.21 0)
+			(uuid "3a76af07-69ad-4691-ae61-0bd53da5cb5c")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "I2C_SCL" bidirectional
+			(at 59.69 36.83 0)
+			(uuid "1e8cdf8c-17a1-402f-9dae-cf26a6cce08b")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "I2C_SDA" bidirectional
+			(at 59.69 39.37 0)
+			(uuid "ff9631b2-3ea1-4189-b65c-646a687d13ef")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "INA_ALERT" output
+			(at 59.69 34.29 0)
+			(uuid "7cc979bc-9786-4504-9444-6b140357423a")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "MDM_PWR_EN" input
+			(at 59.69 16.51 0)
+			(uuid "cb25122d-5b3d-4c5f-ab99-554689eed7f4")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "PGOOD_N" output
+			(at 59.69 31.75 0)
+			(uuid "987cf77f-2af2-45a6-9d36-15d9e5de724f")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(instances
+			(project "iot-hc"
+				(path "/52b4d7b8-1fbc-4b61-a45b-3a771f6242bd"
+					(page "2")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 111.76 15.24)
+		(size 49.53 25.4)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "b928cf99-a63d-4b84-916f-e4485d72ef64")
+		(property "Sheetname" "Modem"
+			(at 111.76 14.5284 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.254)
+					(bold yes)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "modem.kicad_sch"
+			(at 111.76 41.5166 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 2 2)
+					(thickness 0.4)
+					(bold yes)
+				)
+				(justify left top)
+			)
+		)
+		(pin "MDM_CTS" output
+			(at 111.76 31.75 180)
+			(uuid "ea2fa3b8-606d-4bf2-b9bd-655224f5d978")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "MDM_DTR" input
+			(at 111.76 21.59 180)
+			(uuid "c4774b20-557a-4f27-a196-9c07f5459010")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "MDM_LED" output
+			(at 111.76 36.83 180)
+			(uuid "b79adf2b-1852-4e8a-8232-2565b47cfd4a")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "MDM_P1_DRV" input
+			(at 111.76 26.67 180)
+			(uuid "48854f33-160c-4f0d-82ce-b917e0bc3345")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "MDM_RI" output
+			(at 111.76 34.29 180)
+			(uuid "6522bbda-e67b-4c27-a2af-f23f3b1f4cc4")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "MDM_RST" input
+			(at 111.76 24.13 180)
+			(uuid "edece304-3f79-43ca-b955-b3f7d6481008")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "MDM_RTS" input
+			(at 111.76 19.05 180)
+			(uuid "fe7ff167-e47d-4a88-bc75-5e11f7bf42b5")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "MDM_RXD" output
+			(at 111.76 29.21 180)
+			(uuid "b63f9c80-6eed-4935-86e3-4c3559222c7a")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "MDM_TXD" input
+			(at 111.76 16.51 180)
+			(uuid "36e0ae26-4cc4-48d3-8789-10fcead6da4f")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(instances
+			(project "iot-hc"
+				(path "/52b4d7b8-1fbc-4b61-a45b-3a771f6242bd"
+					(page "3")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 60.96 15.24)
+		(size 49.53 25.4)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "cd6861a7-a8e1-48dd-bdb1-cd51554f8f5b")
+		(property "Sheetname" "MCU"
+			(at 60.96 14.5284 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.254)
+					(bold yes)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "mcu.kicad_sch"
+			(at 60.96 41.5166 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 2 2)
+					(thickness 0.4)
+					(bold yes)
+				)
+				(justify left top)
+			)
+		)
+		(pin "AUX_EN" output
+			(at 60.96 19.05 180)
+			(uuid "7736a643-55c8-40bb-bcaf-720c94dcdbac")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "BUCK_DIS" output
+			(at 60.96 21.59 180)
+			(uuid "67bd5e75-0205-4cff-a2d9-9d8d9f4e840c")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "BUCK_PG" input
+			(at 60.96 26.67 180)
+			(uuid "9f03c2b0-f5af-49d1-a735-dff47b44f3fe")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "CHG_DIS" output
+			(at 60.96 24.13 180)
+			(uuid "6b7ead22-6a90-4c6d-8f3a-a35074377bc0")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "CHG_N" input
+			(at 60.96 29.21 180)
+			(uuid "01709bad-b75e-419f-868b-ab4bd80959ae")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "I2C_SCL" bidirectional
+			(at 60.96 36.83 180)
+			(uuid "72dee591-7ce0-4b32-82c1-584babd6640b")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "I2C_SDA" bidirectional
+			(at 60.96 39.37 180)
+			(uuid "ef9d661a-17e0-4029-821e-0ad63532500f")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "INA_ALERT" input
+			(at 60.96 34.29 180)
+			(uuid "66c37a0b-f780-4462-8bec-d146e38d06b9")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "MDM_CTS" input
+			(at 110.49 31.75 0)
+			(uuid "5d8d1a79-b7eb-4193-8941-9c433dd97462")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "MDM_DTR" output
+			(at 110.49 21.59 0)
+			(uuid "d3023d58-eda4-4c5c-ba4d-9e12b3fa5c3c")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "MDM_LED" input
+			(at 110.49 36.83 0)
+			(uuid "da333ea5-9ec9-4feb-9a62-839f30dfcc69")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "MDM_P1_DRV" output
+			(at 110.49 26.67 0)
+			(uuid "291e6ff3-2ebe-48db-8ad8-f1243367fc0d")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "MDM_PWR_EN" output
+			(at 60.96 16.51 180)
+			(uuid "ec4757b8-b5ed-49e5-a897-8a80f431522f")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "MDM_RI" input
+			(at 110.49 34.29 0)
+			(uuid "952533a7-c2f7-4b65-b3d6-4e55b2fbb769")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "MDM_RST" output
+			(at 110.49 24.13 0)
+			(uuid "452882ad-ebc9-4a79-a708-2fabec827feb")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "MDM_RTS" output
+			(at 110.49 19.05 0)
+			(uuid "4238ca30-d93f-44f5-9793-edc602d8add8")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "MDM_RXD" input
+			(at 110.49 29.21 0)
+			(uuid "a35031cf-71c6-466d-a03d-943ca94bd840")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "MDM_TXD" output
+			(at 110.49 16.51 0)
+			(uuid "293144d2-8e73-4058-b10d-fab22431d6a7")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "PGOOD_N" input
+			(at 60.96 31.75 180)
+			(uuid "8b0cd1f4-bb73-4d21-b93c-65e56dee9022")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(instances
+			(project "iot-hc"
+				(path "/52b4d7b8-1fbc-4b61-a45b-3a771f6242bd"
+					(page "4")
+				)
+			)
+		)
+	)
+	(sheet_instances
+		(path "/"
+			(page "1")
+		)
+	)
+	(embedded_fonts no)
+)

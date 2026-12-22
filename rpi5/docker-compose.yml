@@ -1,0 +1,68 @@
+# RPi 5 -- visualisation stack of the thesis (InfluxDB 2 + Grafana + Azure bridge)
+# Start:  docker compose up -d
+# Logs:   docker compose logs -f bridge
+# Stop:   docker compose down          (data stays in the volumes)
+
+services:
+  influxdb:
+    image: influxdb:2.7
+    container_name: influxdb
+    restart: unless-stopped
+    ports:
+      - "8086:8086"
+    volumes:
+      - influxdb-data:/var/lib/influxdb2
+    environment:
+      DOCKER_INFLUXDB_INIT_MODE: setup
+      DOCKER_INFLUXDB_INIT_USERNAME: admin
+      DOCKER_INFLUXDB_INIT_PASSWORD: ${INFLUX_PASSWORD}
+      DOCKER_INFLUXDB_INIT_ORG: dp
+      DOCKER_INFLUXDB_INIT_BUCKET: iot
+      DOCKER_INFLUXDB_INIT_ADMIN_TOKEN: ${INFLUX_TOKEN}
+
+  grafana:
+    image: grafana/grafana:11.1.0
+    container_name: grafana
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    volumes:
+      - grafana-data:/var/lib/grafana
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD}
+    depends_on:
+      - influxdb
+
+  bridge:
+    build: ./bridge
+    container_name: bridge
+    restart: unless-stopped
+    environment:
+      EVENTHUB_CONN_STR: ${EVENTHUB_CONN_STR}
+      # 11.05d D8: shared access policy "service" of the IoT Hub (C2D);
+      # empty = downlink off (dl_tx why=no_sender)
+      IOTHUB_SERVICE_CONN_STR: ${IOTHUB_SERVICE_CONN_STR:-}
+      CONSUMER_GROUP: ${CONSUMER_GROUP}
+      INFLUX_URL: http://influxdb:8086
+      INFLUX_TOKEN: ${INFLUX_TOKEN}
+      INFLUX_ORG: dp
+      INFLUX_BUCKET: iot
+      # CellID to position (SPEC_fw1001, chapter 4b). Without a key the
+      # bridge runs on, only without CellID positions -- GNSS always works.
+      GOOGLE_GEOLOCATION_KEY: ${GOOGLE_GEOLOCATION_KEY:-}
+      # Backup for cells Google does not know -- common for NB-IoT and
+      # Cat-M, the Google database is crowdsourced from phones.
+      UNWIRED_TOKEN: ${UNWIRED_TOKEN:-}
+      UNWIRED_REGION: ${UNWIRED_REGION:-eu1}
+      GEO_CACHE_PATH: /data/geo_cache.json
+    volumes:
+      # The cache must survive a restart: a static node keeps the same cell,
+      # without persistence the 10 000 queries/month limit is wasted.
+      - geo-data:/data
+    depends_on:
+      - influxdb
+
+volumes:
+  influxdb-data:
+  grafana-data:
+  geo-data:

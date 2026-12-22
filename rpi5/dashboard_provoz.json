@@ -1,0 +1,3799 @@
+{
+  "__inputs": [
+    {
+      "name": "DS_INFLUX",
+      "label": "InfluxDB",
+      "type": "datasource",
+      "pluginId": "influxdb",
+      "pluginName": "InfluxDB"
+    }
+  ],
+  "tags": [
+    "iot",
+    "dp"
+  ],
+  "timezone": "browser",
+  "editable": true,
+  "graphTooltip": 0,
+  "schemaVersion": 39,
+  "links": [
+    {
+      "type": "dashboards",
+      "tags": [
+        "iot"
+      ],
+      "title": "Ostatní dashboardy",
+      "asDropdown": true,
+      "icon": "external link",
+      "includeVars": true,
+      "keepTime": true,
+      "targetBlank": false,
+      "tooltip": "",
+      "url": ""
+    }
+  ],
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": {
+          "type": "grafana",
+          "uid": "-- Grafana --"
+        },
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      },
+      {
+        "datasource": {
+          "type": "influxdb",
+          "uid": "${DS_INFLUX}"
+        },
+        "enable": true,
+        "hide": false,
+        "iconColor": "purple",
+        "name": "Nasazení firmwaru",
+        "target": {
+          "query": "from(bucket: \"iot\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"telemetry\" and r._field == \"seq\") |> group(columns: [\"fw\"]) |> first() |> keep(columns: [\"_time\", \"fw\"]) |> rename(columns: {fw: \"text\"}) |> group()"
+        }
+      }
+    ]
+  },
+  "templating": {
+    "list": [
+      {
+        "name": "rat",
+        "label": "RAT",
+        "type": "query",
+        "description": "Technologie, na kterých se za posledních 30 dní měřilo.",
+        "datasource": {
+          "type": "influxdb",
+          "uid": "${DS_INFLUX}"
+        },
+        "query": "from(bucket: \"iot\") |> range(start: -30d)\n  |> filter(fn: (r) => r._measurement == \"telemetry\" and r._field == \"seq\")\n  |> filter(fn: (r) => exists r.rat)\n  |> group(columns: [\"rat\"]) |> count()\n  |> filter(fn: (r) => r._value >= 10)\n  |> keep(columns: [\"rat\"]) |> rename(columns: {rat: \"_value\"})\n  |> group() |> sort(columns: [\"_value\"])",
+        "refresh": 2,
+        "includeAll": true,
+        "allValue": ".*",
+        "multi": true,
+        "sort": 1,
+        "hide": 0,
+        "options": [],
+        "current": {
+          "selected": true,
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        }
+      },
+      {
+        "name": "plmn",
+        "label": "PLMN",
+        "type": "query",
+        "description": "Sítě, na kterých se za posledních 30 dní opravdu měřilo (aspoň 10 telemetrických zpráv). Sítě viděné jen skenem a zprávy bez potvrzené registrace se sem nedostanou.",
+        "datasource": {
+          "type": "influxdb",
+          "uid": "${DS_INFLUX}"
+        },
+        "query": "from(bucket: \"iot\") |> range(start: -30d)\n  |> filter(fn: (r) => r._measurement == \"telemetry\" and r._field == \"seq\")\n  |> filter(fn: (r) => exists r.plmn and r.plmn =~ /^[0-9]{5,6}$/)\n  |> group(columns: [\"plmn\"]) |> count()\n  |> filter(fn: (r) => r._value >= 10)\n  |> keep(columns: [\"plmn\"]) |> rename(columns: {plmn: \"_value\"})\n  |> group() |> sort(columns: [\"_value\"])",
+        "refresh": 2,
+        "includeAll": true,
+        "allValue": ".*",
+        "multi": true,
+        "sort": 1,
+        "hide": 0,
+        "options": [],
+        "current": {
+          "selected": true,
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        }
+      }
+    ]
+  },
+  "uid": "iot-provoz",
+  "title": "IoT uzel · Provoz a zdraví",
+  "version": 3,
+  "refresh": "1m",
+  "time": {
+    "from": "now-24h",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "type": "row",
+      "title": "Stav uzlu",
+      "description": "Jestli zprávy chodí, z jaké sítě a jestli něco nečeká ve frontě.",
+      "collapsed": false,
+      "panels": [],
+      "id": 1,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Poslední zpráva",
+      "description": "Kolik minut uplynulo od poslední telemetrie. Uzel posílá každých 10 minut, takže nad 15 minut (červeně) aspoň jedna zpráva chybí.",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "${DS_INFLUX}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 0,
+        "y": 1
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "m",
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 15
+              }
+            ]
+          },
+          "noValue": "Žádná data"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "query": "from(bucket: \"iot\") |> range(start: -7d) |> filter(fn: (r) => r._measurement == \"telemetry\" and r._field == \"seq\") |> keep(columns: [\"_time\", \"_value\"]) |> group() |> sort(columns: [\"_time\"]) |> last() |> map(fn: (r) => ({_time: r._time, _value: float(v: int(v: now()) - int(v: r._time)) / 60000000000.0}))",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "${DS_INFLUX}"
+          }
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value",
+        "orientation": "auto"
+      },
+      "id": 2
+    },
+    {
+      "type": "stat",
+      "title": "Zpráv za den",
+      "description": "Počet telemetrií za posledních 24 hodin. Ideál je 144 (jedna za 10 minut); o něco méně je normální, protože přepnutí sítě a měřicí režimy P, B a G cyklus vynechají.",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "${DS_INFLUX}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 4,
+        "y": 1
+      },
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 110
+              },
+              {
+                "color": "green",
+                "value": 125
+              }
+            ]
+          },
+          "noValue": "—"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "query": "from(bucket: \"iot\") |> range(start: -24h) |> filter(fn: (r) => r._measurement == \"telemetry\" and r._field == \"seq\") |> keep(columns: [\"_time\", \"_value\"]) |> group() |> count()",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "${DS_INFLUX}"
+          }
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value",
+        "orientation": "auto"
+      },
+      "id": 3
+    },
+    {
+      "type": "stat",
+      "title": "Aktuální síť",
+      "targets": [
+        {
+          "refId": "A",
+          "query": "import \"dict\"\nnames = [\"23001\": \"T-Mobile CZ\", \"23003\": \"Vodafone CZ\", \"23101\": \"Orange Slovakia\", \"23102\": \"T-Mobile Slovakia\", \"23201\": \"A1 Austria\", \"23203\": \"Magenta T-Mobile Austria\", \"23205\": \"3 Austria\", \"26001\": \"Plus Poland\", \"26002\": \"T-Mobile Poland\", \"26003\": \"Orange Poland\", \"26006\": \"Play Poland\", \"26201\": \"T-Mobile Germany\", \"26202\": \"Vodafone Germany\", \"26207\": \"Telefonica Germany\"] // @PLMN_NAMES\nfrom(bucket: \"iot\") |> range(start: -7d) |> filter(fn: (r) => r._measurement == \"telemetry\" and r._field == \"seq\") |> keep(columns: [\"_time\", \"_value\", \"plmn\", \"rat\"]) |> group() |> sort(columns: [\"_time\"]) |> tail(n: 1) |> map(fn: (r) => ({r with age: (int(v: now()) - int(v: r._time)) / 60000000000})) |> map(fn: (r) => ({_value: (if exists r.plmn then dict.get(dict: names, key: r.plmn, default: r.plmn) else \"?\") + \" · \" + (if not exists r.rat then \"?\" else if r.rat == \"nbiot\" then \"NB-IoT\" else if r.rat == \"catm\" then \"LTE-M\" else r.rat) + \" (před \" + (if r.age < 60 then string(v: r.age) + \" min\" else if r.age < 2880 then string(v: r.age / 60) + \" h\" else string(v: r.age / 1440) + \" d\") + \")\"}))",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "${DS_INFLUX}"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 0,
+          "noValue": "— (7 d nic)",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/^_value$/",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "textMode": "value",
+        "orientation": "auto",
+        "text": {
+          "valueSize": 22
+        }
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "${DS_INFLUX}"
+      },
+      "description": "Na jaké síti a technologii přišla poslední telemetrie a jak dávno. Hledá se až 7 dní zpět, takže i uzel, který nevysílá, ukáže, kde byl naposledy. Jméno sítě je z tabulky ve firmwaru; neznámá síť zůstane číslem PLMN.",
+      "id": 4,
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 8,
+        "y": 1
+      }
+    },
+    {
+      "title": "Nedokončená měření (24 h)",
+      "type": "stat",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "${DS_INFLUX}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 14,
+        "y": 1
+      },
+      "description": "Kolikrát za den některý měřicí režim spadl nebo nedoběhl (zpráva mode_fail, včetně měření, která zastavila bezpečnostní brána). Cílem je nula.",
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0,
+          "noValue": "0",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 1
+              },
+              {
+                "color": "red",
+                "value": 4
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value",
+        "orientation": "auto"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "query": "from(bucket: \"iot\") |> range(start: -24h) |> filter(fn: (r) => r._measurement == \"mode_fail\" and r._field == \"pocet\") |> group() |> sum() |> map(fn: (r) => ({r with _value: r._value}))",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "${DS_INFLUX}"
+          }
+        }
+      ],
+      "id": 5
+    },
+    {
+      "type": "stat",
+      "title": "Zásahy do modemu (24 h)",
+      "targets": [
+        {
+          "refId": "A",
+          "query": "from(bucket: \"iot\") |> range(start: -24h) |> filter(fn: (r) => (r._measurement == \"revive\" or r._measurement == \"rescue\") and r._field == \"pocet\") |> group() |> sum()",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "${DS_INFLUX}"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 0,
+          "noValue": "0",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 1
+              },
+              {
+                "color": "red",
+                "value": 4
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/^_value$/",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "textMode": "auto",
+        "orientation": "auto"
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "${DS_INFLUX}"
+      },
+      "description": "Kolikrát za den uzel oživoval modem, který přestal odpovídat, nebo zachraňoval spojení, když nešlo odeslat data. Nula je normální stav; podrobnosti jsou v tabulce Oživení modemu.",
+      "id": 6,
+      "gridPos": {
+        "h": 4,
+        "w": 3,
+        "x": 18,
+        "y": 1
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Fronta zpráv",
+      "description": "Čeká = zprávy ve frontě, které ještě neodešly (jen zpoždění). Zahozeno = zprávy ztracené kvůli plné frontě; musí být 0. Je to stav uzlu, proto se nefiltruje podle sítě.",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "${DS_INFLUX}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 3,
+        "x": 21,
+        "y": 1
+      },
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 1
+              }
+            ]
+          },
+          "noValue": "—"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*pending.*"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Čeká"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*dropped.*"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Zahozeno"
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": null
+                    },
+                    {
+                      "color": "red",
+                      "value": 1
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "query": "from(bucket: \"iot\") |> range(start: -24h) |> filter(fn: (r) => r._measurement == \"telemetry\" and (r._field == \"ops.pending\" or r._field == \"ops.dropped\")) |> keep(columns: [\"_time\", \"_value\", \"_field\"]) |> group(columns: [\"_field\"]) |> sort(columns: [\"_time\"]) |> last()",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "${DS_INFLUX}"
+          }
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value_and_name",
+        "orientation": "auto"
+      },
+      "id": 7
+    },
+    {
+      "type": "timeseries",
+      "title": "Pořadová čísla zpráv",
+      "description": "Pořadové číslo každé telemetrie (seq) v čase. Plynule rostoucí čára znamená, že se nic neztratilo — číslo přežívá i restart. Vodorovná mezera ukazuje chybějící zprávy.",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "${DS_INFLUX}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 5
+      },
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0,
+          "custom": {
+            "drawStyle": "points",
+            "pointSize": 5,
+            "spanNulls": false,
+            "showPoints": "always"
+          },
+          "displayName": "seq",
+          "noValue": "—"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "query": "from(bucket: \"iot\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"telemetry\" and r._field == \"seq\") |> filter(fn: (r) => (not exists r.rat or r.rat =~ /^${rat:regex}$/) and (not exists r.plmn or r.plmn =~ /^${plmn:regex}$/)) |> keep(columns: [\"_time\", \"_value\"]) |> group() |> sort(columns: [\"_time\"])",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "${DS_INFLUX}"
+          }
+        }
+      ],
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "id": 8
+    },
+    {
+      "type": "row",
+      "title": "Poruchy",
+      "description": "Když horní řádek ukáže mezeru, tady je vysvětlení. Prázdná tabulka znamená, že se nic nestalo.",
+      "collapsed": false,
+      "panels": [],
+      "id": 9,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 13
+      }
+    },
+    {
+      "title": "Nedokončená měření",
+      "type": "table",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "${DS_INFLUX}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 14
+      },
+      "description": "Který měřicí režim spadl nebo nedoběhl, proč a na jaké síti. Prázdná tabulka je správný stav.",
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0,
+          "noValue": "—",
+          "custom": {
+            "align": "auto",
+            "minWidth": 80,
+            "cellOptions": {
+              "type": "auto"
+            }
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "plmn"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "23001": {
+                        "text": "T-Mobile CZ",
+                        "index": 0
+                      },
+                      "23003": {
+                        "text": "Vodafone CZ",
+                        "index": 1
+                      },
+                      "23101": {
+                        "text": "Orange Slovakia",
+                        "index": 2
+                      },
+                      "23102": {
+                        "text": "T-Mobile Slovakia",
+                        "index": 3
+                      },
+                      "23201": {
+                        "text": "A1 Austria",
+                        "index": 4
+                      },
+                      "23203": {
+                        "text": "Magenta T-Mobile Austria",
+                        "index": 5
+                      },
+                      "23205": {
+                        "text": "3 Austria",
+                        "index": 6
+                      },
+                      "26001": {
+                        "text": "Plus Poland",
+                        "index": 7
+                      },
+                      "26002": {
+                        "text": "T-Mobile Poland",
+                        "index": 8
+                      },
+                      "26003": {
+                        "text": "Orange Poland",
+                        "index": 9
+                      },
+                      "26006": {
+                        "text": "Play Poland",
+                        "index": 10
+                      },
+                      "26201": {
+                        "text": "T-Mobile Germany",
+                        "index": 11
+                      },
+                      "26202": {
+                        "text": "Vodafone Germany",
+                        "index": 12
+                      },
+                      "26207": {
+                        "text": "Telefonica Germany",
+                        "index": 13
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "rat"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "nbiot": {
+                        "text": "NB-IoT",
+                        "index": 0
+                      },
+                      "catm": {
+                        "text": "LTE-M",
+                        "index": 1
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "why"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background",
+                  "mode": "basic"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "ok": {
+                        "text": "ok",
+                        "index": 0
+                      },
+                      "reg_timeout": {
+                        "text": "? registrace nezjištěna",
+                        "index": 1,
+                        "color": "rgba(240, 140, 0, 0.35)"
+                      },
+                      "skipped": {
+                        "text": "— přeskočeno",
+                        "index": 2,
+                        "color": "rgba(134, 142, 150, 0.35)"
+                      },
+                      "not_used": {
+                        "text": "✕ eDRX síť nepřiděluje",
+                        "index": 3,
+                        "color": "rgba(224, 49, 49, 0.35)"
+                      },
+                      "rejected": {
+                        "text": "✕ nepřiděleno",
+                        "index": 4,
+                        "color": "rgba(224, 49, 49, 0.35)"
+                      },
+                      "camped_no_granted": {
+                        "text": "jen zakempováno",
+                        "index": 5,
+                        "color": "rgba(240, 140, 0, 0.35)"
+                      },
+                      "plmn_drift": {
+                        "text": "jiná síť",
+                        "index": 6,
+                        "color": "rgba(240, 140, 0, 0.35)"
+                      },
+                      "psm_disable_failed": {
+                        "text": "PSM nezrušeno",
+                        "index": 7,
+                        "color": "rgba(224, 49, 49, 0.35)"
+                      },
+                      "edrx_disable_failed": {
+                        "text": "eDRX nezrušeno",
+                        "index": 8,
+                        "color": "rgba(224, 49, 49, 0.35)"
+                      },
+                      "cmd_error": {
+                        "text": "příkaz odmítnut",
+                        "index": 9,
+                        "color": "rgba(240, 140, 0, 0.35)"
+                      },
+                      "act_short": {
+                        "text": "krátký Active",
+                        "index": 10,
+                        "color": "rgba(134, 142, 150, 0.35)"
+                      },
+                      "not_granted": {
+                        "text": "✕ PSM síť nepřiděluje",
+                        "index": 11,
+                        "color": "rgba(224, 49, 49, 0.35)"
+                      },
+                      "grant_unconfirmed": {
+                        "text": "? nepotvrzeno (QPSMS? mlčí)",
+                        "index": 12,
+                        "color": "rgba(240, 140, 0, 0.35)"
+                      },
+                      "psm_entered": {
+                        "text": "↓ usnul do PSM",
+                        "index": 13,
+                        "color": "rgba(47, 158, 68, 0.35)"
+                      },
+                      "psm_silent": {
+                        "text": "↓ ticho na podlaze bez URC",
+                        "index": 14,
+                        "color": "rgba(240, 140, 0, 0.35)"
+                      },
+                      "no_psm": {
+                        "text": "neusnul v limitu",
+                        "index": 15,
+                        "color": "rgba(134, 142, 150, 0.35)"
+                      },
+                      "act_low_skip": {
+                        "text": "— ACT_LOW vypnuto (7 d)",
+                        "index": 16,
+                        "color": "rgba(134, 142, 150, 0.35)"
+                      },
+                      "no_answer": {
+                        "text": "— série bez odpovědi",
+                        "index": 17,
+                        "color": "rgba(134, 142, 150, 0.35)"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "pocet"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "none"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "n"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "none"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          }
+        ]
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "query": "from(bucket: \"iot\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"mode_fail\" and r._field == \"pocet\") |> filter(fn: (r) => (not exists r.rat or r.rat =~ /^${rat:regex}$/) and (not exists r.plmn or r.plmn =~ /^${plmn:regex}$/)) |> keep(columns: [\"_time\", \"mode\", \"why\", \"plmn\", \"rat\"]) |> group() |> sort(columns: [\"_time\"], desc: true) |> limit(n: 100)",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "${DS_INFLUX}"
+          }
+        }
+      ],
+      "id": 10,
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ],
+          "countRows": false,
+          "fields": ""
+        }
+      },
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {},
+            "renameByName": {
+              "_time": "Kdy",
+              "plmn": "Síť",
+              "rat": "RAT",
+              "mode": "Režim",
+              "why": "Důvod",
+              "pocet": "Počet",
+              "n": "Vzorků"
+            },
+            "indexByName": {}
+          }
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "title": "Oživení modemu",
+      "targets": [
+        {
+          "refId": "A",
+          "query": "from(bucket: \"iot\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"revive\" and (r._field == \"t_answer_s\" or r._field == \"t_revive_s\" or r._field == \"i_before_ma\")) |> map(fn: (r) => ({r with plmn: if exists r.plmn then r.plmn else \"?\", why: if exists r.why then r.why else \"?\", level: if exists r.level then r.level else \"?\", cops_kind: if exists r.cops_kind then r.cops_kind else \"unknown\", saw_rdy: if exists r.saw_rdy then r.saw_rdy else \"?\", quiet_before: if exists r.quiet_before then r.quiet_before else \"?\"})) |> keep(columns: [\"_time\", \"_field\", \"_value\", \"plmn\", \"why\", \"level\", \"cops_kind\", \"saw_rdy\", \"quiet_before\"]) |> group() |> pivot(rowKey: [\"_time\", \"plmn\", \"why\", \"level\", \"cops_kind\", \"saw_rdy\", \"quiet_before\"], columnKey: [\"_field\"], valueColumn: \"_value\") |> sort(columns: [\"_time\"], desc: true) |> limit(n: 50)",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "${DS_INFLUX}"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 2,
+          "noValue": "—",
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "minWidth": 80
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "why"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background",
+                  "mode": "basic"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "ok": {
+                        "text": "ok",
+                        "index": 0
+                      },
+                      "reg_timeout": {
+                        "text": "? registrace nezjištěna",
+                        "index": 1,
+                        "color": "rgba(240, 140, 0, 0.35)"
+                      },
+                      "skipped": {
+                        "text": "— přeskočeno",
+                        "index": 2,
+                        "color": "rgba(134, 142, 150, 0.35)"
+                      },
+                      "not_used": {
+                        "text": "✕ eDRX síť nepřiděluje",
+                        "index": 3,
+                        "color": "rgba(224, 49, 49, 0.35)"
+                      },
+                      "rejected": {
+                        "text": "✕ nepřiděleno",
+                        "index": 4,
+                        "color": "rgba(224, 49, 49, 0.35)"
+                      },
+                      "camped_no_granted": {
+                        "text": "jen zakempováno",
+                        "index": 5,
+                        "color": "rgba(240, 140, 0, 0.35)"
+                      },
+                      "plmn_drift": {
+                        "text": "jiná síť",
+                        "index": 6,
+                        "color": "rgba(240, 140, 0, 0.35)"
+                      },
+                      "psm_disable_failed": {
+                        "text": "PSM nezrušeno",
+                        "index": 7,
+                        "color": "rgba(224, 49, 49, 0.35)"
+                      },
+                      "edrx_disable_failed": {
+                        "text": "eDRX nezrušeno",
+                        "index": 8,
+                        "color": "rgba(224, 49, 49, 0.35)"
+                      },
+                      "cmd_error": {
+                        "text": "příkaz odmítnut",
+                        "index": 9,
+                        "color": "rgba(240, 140, 0, 0.35)"
+                      },
+                      "act_short": {
+                        "text": "krátký Active",
+                        "index": 10,
+                        "color": "rgba(134, 142, 150, 0.35)"
+                      },
+                      "not_granted": {
+                        "text": "✕ PSM síť nepřiděluje",
+                        "index": 11,
+                        "color": "rgba(224, 49, 49, 0.35)"
+                      },
+                      "grant_unconfirmed": {
+                        "text": "? nepotvrzeno (QPSMS? mlčí)",
+                        "index": 12,
+                        "color": "rgba(240, 140, 0, 0.35)"
+                      },
+                      "psm_entered": {
+                        "text": "↓ usnul do PSM",
+                        "index": 13,
+                        "color": "rgba(47, 158, 68, 0.35)"
+                      },
+                      "psm_silent": {
+                        "text": "↓ ticho na podlaze bez URC",
+                        "index": 14,
+                        "color": "rgba(240, 140, 0, 0.35)"
+                      },
+                      "no_psm": {
+                        "text": "neusnul v limitu",
+                        "index": 15,
+                        "color": "rgba(134, 142, 150, 0.35)"
+                      },
+                      "act_low_skip": {
+                        "text": "— ACT_LOW vypnuto (7 d)",
+                        "index": 16,
+                        "color": "rgba(134, 142, 150, 0.35)"
+                      },
+                      "no_answer": {
+                        "text": "— série bez odpovědi",
+                        "index": 17,
+                        "color": "rgba(134, 142, 150, 0.35)"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "n"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "none"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "level"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "0": {
+                        "text": "0 · odpovídal",
+                        "index": 0,
+                        "color": "rgba(47, 158, 68, 0.35)"
+                      },
+                      "1": {
+                        "text": "1 · UART znovu",
+                        "index": 1,
+                        "color": "rgba(25, 113, 194, 0.35)"
+                      },
+                      "2": {
+                        "text": "2 · pulz 550 ms",
+                        "index": 2,
+                        "color": "rgba(240, 140, 0, 0.35)"
+                      },
+                      "3": {
+                        "text": "3 · RESET_N 2,5 s",
+                        "index": 3,
+                        "color": "rgba(112, 72, 232, 0.35)"
+                      },
+                      "-1": {
+                        "text": "−1 · nepomohlo",
+                        "index": 4,
+                        "color": "rgba(224, 49, 49, 0.35)"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background",
+                  "mode": "basic"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "cops_kind"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "psm_wake": {
+                        "text": "probuzení z PSM",
+                        "index": 0
+                      },
+                      "reboot": {
+                        "text": "studený start",
+                        "index": 1
+                      },
+                      "unknown": {
+                        "text": "nevím",
+                        "index": 2
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "saw_rdy"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "true": {
+                        "text": "ano",
+                        "index": 0
+                      },
+                      "false": {
+                        "text": "ne",
+                        "index": 1
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "quiet_before"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "true": {
+                        "text": "ano",
+                        "index": 0
+                      },
+                      "false": {
+                        "text": "ne",
+                        "index": 1
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "t_answer_s"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "s"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "t_revive_s"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "s"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "i_before_ma"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "mamp"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "plmn"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "23001": {
+                        "text": "T-Mobile CZ",
+                        "index": 0
+                      },
+                      "23003": {
+                        "text": "Vodafone CZ",
+                        "index": 1
+                      },
+                      "23101": {
+                        "text": "Orange Slovakia",
+                        "index": 2
+                      },
+                      "23102": {
+                        "text": "T-Mobile Slovakia",
+                        "index": 3
+                      },
+                      "23201": {
+                        "text": "A1 Austria",
+                        "index": 4
+                      },
+                      "23203": {
+                        "text": "Magenta T-Mobile Austria",
+                        "index": 5
+                      },
+                      "23205": {
+                        "text": "3 Austria",
+                        "index": 6
+                      },
+                      "26001": {
+                        "text": "Plus Poland",
+                        "index": 7
+                      },
+                      "26002": {
+                        "text": "T-Mobile Poland",
+                        "index": 8
+                      },
+                      "26003": {
+                        "text": "Orange Poland",
+                        "index": 9
+                      },
+                      "26006": {
+                        "text": "Play Poland",
+                        "index": 10
+                      },
+                      "26201": {
+                        "text": "T-Mobile Germany",
+                        "index": 11
+                      },
+                      "26202": {
+                        "text": "Vodafone Germany",
+                        "index": 12
+                      },
+                      "26207": {
+                        "text": "Telefonica Germany",
+                        "index": 13
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ],
+          "countRows": false,
+          "fields": ""
+        }
+      },
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {},
+            "renameByName": {
+              "_time": "Kdy",
+              "plmn": "Síť",
+              "why": "Důvod",
+              "n": "Vzorků",
+              "level": "Úroveň",
+              "cops_kind": "Po oživení",
+              "saw_rdy": "RDY",
+              "quiet_before": "Ticho před",
+              "t_answer_s": "Odpověď za",
+              "t_revive_s": "Oživení trvalo",
+              "i_before_ma": "Proud před"
+            },
+            "indexByName": {
+              "_time": 0,
+              "why": 1,
+              "level": 2,
+              "saw_rdy": 3,
+              "cops_kind": 4,
+              "t_answer_s": 5,
+              "t_revive_s": 6,
+              "i_before_ma": 7,
+              "quiet_before": 8,
+              "plmn": 9
+            }
+          }
+        }
+      ],
+      "datasource": {
+        "type": "influxdb",
+        "uid": "${DS_INFLUX}"
+      },
+      "description": "Každé oživení modemu, který přestal odpovídat. Úroveň 0: odpověděl sám, 1: pomohlo znovu otevřít UART, 2: pulz PWRKEY, 3: reset (RESET_N), −1: nepomohlo nic. Když po pulzu nepřišlo RDY a sloupec Po oživení říká „probuzení z PSM“, modem jen spal.",
+      "id": 11,
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 14
+      }
+    },
+    {
+      "type": "table",
+      "title": "Restarty uzlu",
+      "targets": [
+        {
+          "refId": "A",
+          "query": "from(bucket: \"iot\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"telemetry\" and (r._field == \"ops.reset_why\" or r._field == \"ops.boot\")) |> map(fn: (r) => ({_time: r._time, _field: r._field, _value: string(v: r._value)})) |> group() |> pivot(rowKey: [\"_time\"], columnKey: [\"_field\"], valueColumn: \"_value\") |> filter(fn: (r) => exists r[\"ops.reset_why\"]) |> map(fn: (r) => ({kdy: r._time, reset_why: r[\"ops.reset_why\"], boot: if exists r[\"ops.boot\"] then r[\"ops.boot\"] else \"\"})) |> sort(columns: [\"kdy\"], desc: true) |> limit(n: 50)",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "${DS_INFLUX}"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 2,
+          "noValue": "—",
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "minWidth": 80
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "n"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "none"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ],
+          "countRows": false,
+          "fields": ""
+        }
+      },
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {},
+            "renameByName": {
+              "_time": "Kdy",
+              "kdy": "Kdy",
+              "n": "Vzorků",
+              "reset_why": "Důvod restartu",
+              "boot": "Start č."
+            },
+            "indexByName": {
+              "kdy": 0,
+              "reset_why": 1,
+              "boot": 2
+            }
+          }
+        }
+      ],
+      "datasource": {
+        "type": "influxdb",
+        "uid": "${DS_INFLUX}"
+      },
+      "description": "Proč uzel startoval — z první telemetrie po každém startu (ops.reset_why). Hardwarová příčina (reset_cause) se neukazuje: na RP2350 je stejná pro watchdog i pro řízený restart.",
+      "id": 12,
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 0,
+        "y": 22
+      }
+    },
+    {
+      "type": "table",
+      "title": "Modem při startu neodpovídal",
+      "description": "Každý start, kdy modem mlčel (mode_fail modem_silent): kolikátý takový start za sebou, jak dlouho uzel čeká před dalším pokusem a jak dlouho ticho trvá.",
+      "targets": [
+        {
+          "refId": "A",
+          "query": "from(bucket: \"iot\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"mode_fail\" and (r._field == \"boots\" or r._field == \"t_silent_s\" or r._field == \"backoff_s\")) |> filter(fn: (r) => r.why == \"modem_silent\") |> keep(columns: [\"_time\", \"_field\", \"_value\", \"mode\", \"silent_est\"]) |> group(columns: []) |> map(fn: (r) => ({r with mode: if exists r.mode then r.mode else \"init\", silent_est: if exists r.silent_est then r.silent_est else \"?\"})) |> pivot(rowKey: [\"_time\", \"mode\", \"silent_est\"], columnKey: [\"_field\"], valueColumn: \"_value\") |> sort(columns: [\"_time\"], desc: true)",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "${DS_INFLUX}"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 2,
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "minWidth": 80
+          },
+          "noValue": "—"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "t_silent_s"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "dtdurations"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "backoff_s"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "dtdurations"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "boots"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "#0ca30c",
+                      "value": null
+                    },
+                    {
+                      "color": "#fab219",
+                      "value": 2
+                    },
+                    {
+                      "color": "#d03b3b",
+                      "value": 5
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "unit",
+                "value": "none"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "silent_est"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "true": {
+                        "text": "odhad",
+                        "color": "#fab219",
+                        "index": 0
+                      },
+                      "false": {
+                        "text": "měřeno",
+                        "color": "#0ca30c",
+                        "index": 1
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ],
+          "countRows": false,
+          "fields": ""
+        },
+        "sortBy": [
+          {
+            "displayName": "_time",
+            "desc": true
+          }
+        ]
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "${DS_INFLUX}"
+      },
+      "id": 13,
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 12,
+        "y": 22
+      },
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {},
+            "renameByName": {
+              "_time": "Kdy",
+              "mode": "Režim",
+              "boots": "Tichý start č.",
+              "backoff_s": "Čekání",
+              "t_silent_s": "Ticho",
+              "silent_est": "Odhad"
+            },
+            "indexByName": {}
+          }
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "title": "Zprávy bez potvrzené sítě",
+      "description": "Zprávy, kdy byl modem na buňce, ale registraci nepotvrdil. Síť je pak v datech jako unknown a údaje o buňce nemusí sedět. Prázdná tabulka je správný stav.",
+      "targets": [
+        {
+          "refId": "A",
+          "query": "from(bucket: \"iot\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"telemetry\" and r._field == \"camped_plmn\") |> filter(fn: (r) => (not exists r.rat or r.rat =~ /^${rat:regex}$/) and (not exists r.plmn or r.plmn =~ /^${plmn:regex}$/)) |> keep(columns: [\"_time\", \"_value\", \"plmn\", \"rat\", \"registered\"]) |> group(columns: []) |> map(fn: (r) => ({r with registered: if exists r.registered then r.registered else \"?\"})) |> rename(columns: {_value: \"oper\"}) |> sort(columns: [\"_time\"], desc: true) |> limit(n: 100)",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "${DS_INFLUX}"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 2,
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "minWidth": 80
+          },
+          "noValue": "—"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "oper"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "zakempováno na"
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "23001": {
+                        "text": "T-Mobile CZ",
+                        "index": 0
+                      },
+                      "23003": {
+                        "text": "Vodafone CZ",
+                        "index": 1
+                      },
+                      "23101": {
+                        "text": "Orange Slovakia",
+                        "index": 2
+                      },
+                      "23102": {
+                        "text": "T-Mobile Slovakia",
+                        "index": 3
+                      },
+                      "23201": {
+                        "text": "A1 Austria",
+                        "index": 4
+                      },
+                      "23203": {
+                        "text": "Magenta T-Mobile Austria",
+                        "index": 5
+                      },
+                      "23205": {
+                        "text": "3 Austria",
+                        "index": 6
+                      },
+                      "26001": {
+                        "text": "Plus Poland",
+                        "index": 7
+                      },
+                      "26002": {
+                        "text": "T-Mobile Poland",
+                        "index": 8
+                      },
+                      "26003": {
+                        "text": "Orange Poland",
+                        "index": 9
+                      },
+                      "26006": {
+                        "text": "Play Poland",
+                        "index": 10
+                      },
+                      "26201": {
+                        "text": "T-Mobile Germany",
+                        "index": 11
+                      },
+                      "26202": {
+                        "text": "Vodafone Germany",
+                        "index": 12
+                      },
+                      "26207": {
+                        "text": "Telefonica Germany",
+                        "index": 13
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "registered"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "true": {
+                        "text": "registrace ano",
+                        "color": "#0ca30c",
+                        "index": 0
+                      },
+                      "false": {
+                        "text": "NEregistrováno",
+                        "color": "#d03b3b",
+                        "index": 1
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "plmn"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "23001": {
+                        "text": "T-Mobile CZ",
+                        "index": 0
+                      },
+                      "23003": {
+                        "text": "Vodafone CZ",
+                        "index": 1
+                      },
+                      "23101": {
+                        "text": "Orange Slovakia",
+                        "index": 2
+                      },
+                      "23102": {
+                        "text": "T-Mobile Slovakia",
+                        "index": 3
+                      },
+                      "23201": {
+                        "text": "A1 Austria",
+                        "index": 4
+                      },
+                      "23203": {
+                        "text": "Magenta T-Mobile Austria",
+                        "index": 5
+                      },
+                      "23205": {
+                        "text": "3 Austria",
+                        "index": 6
+                      },
+                      "26001": {
+                        "text": "Plus Poland",
+                        "index": 7
+                      },
+                      "26002": {
+                        "text": "T-Mobile Poland",
+                        "index": 8
+                      },
+                      "26003": {
+                        "text": "Orange Poland",
+                        "index": 9
+                      },
+                      "26006": {
+                        "text": "Play Poland",
+                        "index": 10
+                      },
+                      "26201": {
+                        "text": "T-Mobile Germany",
+                        "index": 11
+                      },
+                      "26202": {
+                        "text": "Vodafone Germany",
+                        "index": 12
+                      },
+                      "26207": {
+                        "text": "Telefonica Germany",
+                        "index": 13
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "rat"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "nbiot": {
+                        "text": "NB-IoT",
+                        "index": 0
+                      },
+                      "catm": {
+                        "text": "LTE-M",
+                        "index": 1
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "n"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "none"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ],
+          "countRows": false,
+          "fields": ""
+        }
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "${DS_INFLUX}"
+      },
+      "id": 14,
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 29
+      },
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {},
+            "renameByName": {
+              "_time": "Kdy",
+              "plmn": "Síť",
+              "oper": "Zakempováno",
+              "rat": "RAT",
+              "registered": "Registrace",
+              "n": "Vzorků"
+            },
+            "indexByName": {}
+          }
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "title": "Hodnoty, které se nemění (7 dní)",
+      "description": "Pole, kde jedna hodnota převládá — za 7 dní a jen ze zpráv aktuálního firmwaru. Měřená veličina, která se nemění, bývá chyba měření, ne vlastnost sítě: červený řádek je důvod se podívat, ne důkaz chyby. Pole stálá záměrně (poslední poloha GNSS, počet opakování inactivity, conn.rrc_pre) se nepočítají.",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "${DS_INFLUX}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 29
+      },
+      "timeFrom": "7d",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "—",
+          "decimals": 2,
+          "custom": {
+            "align": "auto",
+            "minWidth": 80,
+            "cellOptions": {
+              "type": "auto"
+            }
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "podil_pct"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background",
+                  "mode": "gradient"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": null
+                    },
+                    {
+                      "color": "yellow",
+                      "value": 80
+                    },
+                    {
+                      "color": "red",
+                      "value": 95
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "unit",
+                "value": "percent"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "nejcastejsi"
+            },
+            "properties": [
+              {
+                "id": "decimals",
+                "value": 2
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "n"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "none"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "ruznych"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "none"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "hodnota"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "regex",
+                    "options": {
+                      "pattern": ".*proměnlivé$",
+                      "result": {
+                        "color": "#1971c2",
+                        "index": 0
+                      }
+                    }
+                  },
+                  {
+                    "type": "regex",
+                    "options": {
+                      "pattern": ".*✓$",
+                      "result": {
+                        "color": "#2f9e44",
+                        "index": 1
+                      }
+                    }
+                  },
+                  {
+                    "type": "regex",
+                    "options": {
+                      "pattern": ".*\\?$",
+                      "result": {
+                        "color": "#f08c00",
+                        "index": 2
+                      }
+                    }
+                  },
+                  {
+                    "type": "regex",
+                    "options": {
+                      "pattern": "^[?].*",
+                      "result": {
+                        "color": "#f08c00",
+                        "index": 3
+                      }
+                    }
+                  },
+                  {
+                    "type": "regex",
+                    "options": {
+                      "pattern": "^✕.*",
+                      "result": {
+                        "color": "#e03131",
+                        "index": 4
+                      }
+                    }
+                  },
+                  {
+                    "type": "regex",
+                    "options": {
+                      "pattern": "^[—∅].*",
+                      "result": {
+                        "color": "#868e96",
+                        "index": 5
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "sortBy": [
+          {
+            "displayName": "podil_pct",
+            "desc": true
+          }
+        ],
+        "cellHeight": "sm",
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ],
+          "countRows": false,
+          "fields": ""
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "query": "import \"array\"\nfwnow = (union(tables: [array.from(rows: [{_time: 1970-01-01T00:00:00Z, fw: \"\"}]), from(bucket: \"iot\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"telemetry\" and r._field == \"seq\") |> group() |> map(fn: (r) => ({_time: r._time, fw: if exists r.fw then r.fw else \"\"}))]) |> group() |> sort(columns: [\"_time\"]) |> tail(n: 1) |> findRecord(fn: (key) => true, idx: 0)).fw\nfrom(bucket: \"iot\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"telemetry\" or r._measurement == \"snapshot\" or r._measurement == \"state_change\" or r._measurement == \"range_probe\" or r._measurement == \"profile\" or r._measurement == \"gnss\") |> filter(fn: (r) => r._field =~ /^(conn\\.|pwr\\.|net\\.rsrp|net\\.rsrq|net\\.sinr_raw|data\\.|env\\.|timers\\.inactivity_s|t_state_s|t_pdp_s|t_register_s|e_state_mj|inact\\.|gnss)/) |> filter(fn: (r) => r._field !~ /(win_s|vbus_v|_expected|why|rat_used|clean|samples|trigger|celevel|^gnss\\.(lat|lon|hdop)$|^inact\\.n$|^conn\\.rrc_pre$)/) |> filter(fn: (r) => fwnow == \"\" or (exists r.fw and r.fw == fwnow)) |> filter(fn: (r) => (not exists r.rat or r.rat =~ /^${rat:regex}$/) and (not exists r.plmn or r.plmn =~ /^${plmn:regex}$/)) |> map(fn: (r) => ({r with hodnota: string(v: r._value), _value: 1.0})) |> group(columns: [\"_measurement\", \"_field\", \"hodnota\"]) |> sum() |> group(columns: [\"_measurement\", \"_field\"]) |> reduce(identity: {nej: 0.0, celkem: 0.0, ruznych: 0.0, vitez: \"\"}, fn: (r, accumulator) => ({nej: if r._value > accumulator.nej then r._value else accumulator.nej, celkem: accumulator.celkem + r._value, ruznych: accumulator.ruznych + 1.0, vitez: if r._value > accumulator.nej then r.hodnota else accumulator.vitez})) |> map(fn: (r) => ({r with podil: r.nej / r.celkem * 100.0})) |> group() |> filter(fn: (r) => r.celkem >= 8.0) |> keep(columns: [\"_measurement\", \"_field\", \"vitez\", \"podil\", \"celkem\", \"ruznych\"]) |> rename(columns: {_measurement: \"zprava\", _field: \"pole\", vitez: \"nejcastejsi\", podil: \"podil_pct\", celkem: \"n\", ruznych: \"ruznych\"}) |> sort(columns: [\"podil_pct\"], desc: true) |> limit(n: 40)",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "${DS_INFLUX}"
+          }
+        }
+      ],
+      "id": 15,
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {},
+            "renameByName": {
+              "_time": "Kdy",
+              "zprava": "Zpráva",
+              "pole": "Pole",
+              "nejcastejsi": "Nejčastější hodnota",
+              "podil_pct": "Podíl",
+              "n": "Vzorků",
+              "ruznych": "Různých hodnot",
+              "hodnota": "Hodnota"
+            },
+            "indexByName": {}
+          }
+        }
+      ]
+    },
+    {
+      "type": "row",
+      "title": "Prostředí a firmware",
+      "description": "Podmínky u uzlu, pokrytí dne měřením, paměť a uzavírání slotů.",
+      "collapsed": false,
+      "panels": [],
+      "id": 16,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 37
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Teplota a vlhkost",
+      "description": "Teplota a vlhkost u uzlu. Nedělí se podle sítě ani technologie — s nimi nesouvisí.",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "${DS_INFLUX}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 6,
+        "x": 0,
+        "y": 38
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "spanNulls": 1800000
+          },
+          "noValue": "—"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*rh_pct.*"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "humidity"
+              },
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              },
+              {
+                "id": "custom.axisLabel",
+                "value": "vlhkost (%)"
+              }
+            ]
+          }
+        ]
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "query": "from(bucket: \"iot\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"telemetry\" and (r._field == \"env.t_c\" or r._field == \"env.rh_pct\")) |> keep(columns: [\"_time\", \"_value\", \"_field\"]) |> group(columns: [\"_field\"])",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "${DS_INFLUX}"
+          }
+        }
+      ],
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "id": 17
+    },
+    {
+      "type": "table",
+      "title": "Pokrytí hodin dne",
+      "description": "Kolik různých hodin dne má každá kombinace sítě a technologie změřených. Pod 100 % nelze nic tvrdit o denním chodu — část dne chybí.",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "${DS_INFLUX}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 6,
+        "x": 6,
+        "y": 38
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "—",
+          "decimals": 2,
+          "custom": {
+            "align": "auto",
+            "minWidth": 80,
+            "cellOptions": {
+              "type": "auto"
+            }
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "podil_hodin"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background",
+                  "mode": "gradient"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "orange",
+                      "value": null
+                    },
+                    {
+                      "color": "yellow",
+                      "value": 60
+                    },
+                    {
+                      "color": "green",
+                      "value": 96
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "unit",
+                "value": "percent"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "plmn"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "23001": {
+                        "text": "T-Mobile CZ",
+                        "index": 0
+                      },
+                      "23003": {
+                        "text": "Vodafone CZ",
+                        "index": 1
+                      },
+                      "23101": {
+                        "text": "Orange Slovakia",
+                        "index": 2
+                      },
+                      "23102": {
+                        "text": "T-Mobile Slovakia",
+                        "index": 3
+                      },
+                      "23201": {
+                        "text": "A1 Austria",
+                        "index": 4
+                      },
+                      "23203": {
+                        "text": "Magenta T-Mobile Austria",
+                        "index": 5
+                      },
+                      "23205": {
+                        "text": "3 Austria",
+                        "index": 6
+                      },
+                      "26001": {
+                        "text": "Plus Poland",
+                        "index": 7
+                      },
+                      "26002": {
+                        "text": "T-Mobile Poland",
+                        "index": 8
+                      },
+                      "26003": {
+                        "text": "Orange Poland",
+                        "index": 9
+                      },
+                      "26006": {
+                        "text": "Play Poland",
+                        "index": 10
+                      },
+                      "26201": {
+                        "text": "T-Mobile Germany",
+                        "index": 11
+                      },
+                      "26202": {
+                        "text": "Vodafone Germany",
+                        "index": 12
+                      },
+                      "26207": {
+                        "text": "Telefonica Germany",
+                        "index": 13
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "rat"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "nbiot": {
+                        "text": "NB-IoT",
+                        "index": 0
+                      },
+                      "catm": {
+                        "text": "LTE-M",
+                        "index": 1
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "n"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "none"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "hodin"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "none"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ],
+          "countRows": false,
+          "fields": ""
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "query": "import \"date\"\nfrom(bucket: \"iot\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"telemetry\" and r._field == \"seq\") |> filter(fn: (r) => (not exists r.rat or r.rat =~ /^${rat:regex}$/) and (not exists r.plmn or r.plmn =~ /^${plmn:regex}$/)) |> map(fn: (r) => ({r with hod: date.hour(t: r._time), _value: 1.0})) |> group(columns: [\"plmn\", \"rat\", \"hod\"]) |> sum() |> group(columns: [\"plmn\", \"rat\"]) |> reduce(identity: {n: 0.0, hodin: 0.0}, fn: (r, accumulator) => ({n: accumulator.n + r._value, hodin: accumulator.hodin + 1.0})) |> map(fn: (r) => ({r with podil_hodin: r.hodin / 24.0 * 100.0})) |> group() |> sort(columns: [\"plmn\", \"rat\"])",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "${DS_INFLUX}"
+          }
+        }
+      ],
+      "id": 18,
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {},
+            "renameByName": {
+              "plmn": "Síť",
+              "rat": "RAT",
+              "n": "Vzorků",
+              "hodin": "Hodin dne",
+              "podil_hodin": "Pokrytí dne"
+            },
+            "indexByName": {}
+          }
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Volná paměť",
+      "targets": [
+        {
+          "refId": "A",
+          "query": "from(bucket: \"iot\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"telemetry\" and r._field == \"ops.mem_free_gc\") |> keep(columns: [\"_time\", \"_value\"])",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "${DS_INFLUX}"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "decbytes",
+          "displayName": "volná paměť",
+          "color": {
+            "mode": "palette-classic-by-name"
+          },
+          "custom": {
+            "spanNulls": 1800000,
+            "pointSize": 6,
+            "showPoints": "auto",
+            "lineWidth": 2,
+            "fillOpacity": 0
+          },
+          "min": 0,
+          "noValue": "—"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*nbiot.*"
+            },
+            "properties": [
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "solid"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*catm.*"
+            },
+            "properties": [
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    10,
+                    10
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "min",
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "${DS_INFLUX}"
+      },
+      "description": "Volná paměť firmwaru po úklidu (gc.collect()). Dlouhodobě klesající čára znamená únik paměti.",
+      "id": 19,
+      "gridPos": {
+        "h": 8,
+        "w": 6,
+        "x": 12,
+        "y": 38
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Uzavřené sloty",
+      "targets": [
+        {
+          "refId": "A",
+          "query": "sc = from(bucket: \"iot\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"slot_close\" and r._field == \"why\" and r._value == \"rotate\")|> filter(fn: (r) => (not exists r.rat or r.rat =~ /^${rat:regex}$/) and (not exists r.plmn or r.plmn =~ /^${plmn:regex}$/)) |> keep(columns: [\"_time\", \"_value\"]) |> map(fn: (r) => ({r with _value: 1.0, _field: \"c\"})) |> group(columns: [\"_field\"]) |> sum()\nsw = from(bucket: \"iot\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"state_change\" and r._field == \"e_state_mj\")|> filter(fn: (r) => (not exists r.rat or r.rat =~ /^${rat:regex}$/) and (not exists r.plmn or r.plmn =~ /^${plmn:regex}$/)) |> keep(columns: [\"_time\", \"_value\"]) |> map(fn: (r) => ({r with _value: 1.0, _field: \"s\"})) |> group(columns: [\"_field\"]) |> sum()\nunion(tables: [sc, sw]) |> group() |> reduce(identity: {c: 0.0, s: 0.0}, fn: (r, accumulator) => ({c: if r._field == \"c\" then float(v: r._value) else accumulator.c, s: if r._field == \"s\" then float(v: r._value) else accumulator.s})) |> map(fn: (r) => ({prepnuti: r.s, uzavreno: r.c}))",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "${DS_INFLUX}"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 0,
+          "noValue": "—",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "prepnuti"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Přepnutí sítě"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "uzavreno"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Uzavřené sloty"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/^_value$/",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "textMode": "value_and_name",
+        "orientation": "auto"
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "${DS_INFLUX}"
+      },
+      "description": "Kolikrát uzel přepnul síť a kolikrát předtím poslal uzavírací zprávu slotu (slot_close) s měřením posledního cyklu. Čísla se mají rovnat; přepnutí může být víc o start uzlu nebo ruční přepnutí přes BLE.",
+      "id": 20,
+      "gridPos": {
+        "h": 8,
+        "w": 6,
+        "x": 18,
+        "y": 38
+      }
+    },
+    {
+      "type": "row",
+      "title": "Test spojení (1× za hodinu na síť)",
+      "description": "Hned po odeslání telemetrie, jednou za hodinu na každé kombinaci sítě a technologie: ping, DNS a zprávy z cloudu do uzlu.",
+      "collapsed": false,
+      "panels": [],
+      "id": 21,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 46
+      }
+    },
+    {
+      "type": "table",
+      "title": "Odezva sítě: ping a DNS",
+      "targets": [
+        {
+          "refId": "A",
+          "query": "h = from(bucket: \"iot\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"telemetry\" and (r._field == \"health.rtt_avg_ms\" or r._field == \"health.rtt_max_ms\" or r._field == \"health.dns_ms\" or r._field == \"health.rtt_lost\" or r._field == \"health.rtt_sent\"))|> filter(fn: (r) => (not exists r.rat or r.rat =~ /^${rat:regex}$/) and (not exists r.plmn or r.plmn =~ /^${plmn:regex}$/)) |> filter(fn: (r) => exists r.plmn and exists r.rat) |> keep(columns: [\"_time\", \"_value\", \"_field\", \"plmn\", \"rat\"])\nmd = h |> filter(fn: (r) => r._field == \"health.rtt_avg_ms\" or r._field == \"health.rtt_max_ms\" or r._field == \"health.dns_ms\") |> group(columns: [\"plmn\", \"rat\", \"_field\"]) |> median()\nsm = h |> filter(fn: (r) => r._field == \"health.rtt_lost\" or r._field == \"health.rtt_sent\") |> group(columns: [\"plmn\", \"rat\", \"_field\"]) |> sum()\nunion(tables: [md, sm]) |> group(columns: [\"plmn\", \"rat\"]) |> reduce(identity: {rtt: 0.0, rtt_max: 0.0, dns: 0.0, lost: 0.0, sent: 0.0}, fn: (r, accumulator) => ({rtt: if r._field == \"health.rtt_avg_ms\" then float(v: r._value) else accumulator.rtt, rtt_max: if r._field == \"health.rtt_max_ms\" then float(v: r._value) else accumulator.rtt_max, dns: if r._field == \"health.dns_ms\" then float(v: r._value) else accumulator.dns, lost: if r._field == \"health.rtt_lost\" then float(v: r._value) else accumulator.lost, sent: if r._field == \"health.rtt_sent\" then float(v: r._value) else accumulator.sent})) |> group() |> map(fn: (r) => ({plmn: r.plmn, rat: r.rat, rtt_ms: r.rtt, rtt_max_ms: r.rtt_max, ztraty_pct: if r.sent > 0.0 then 100.0 * r.lost / r.sent else 0.0, dns_ms: r.dns, pingu: r.sent})) |> sort(columns: [\"plmn\", \"rat\"])",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "${DS_INFLUX}"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 2,
+          "noValue": "—",
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "minWidth": 80
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "rat"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "nbiot": {
+                        "text": "NB-IoT",
+                        "index": 0
+                      },
+                      "catm": {
+                        "text": "LTE-M",
+                        "index": 1
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "rtt_ms"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "suffix: ms"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "rtt_max_ms"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "suffix: ms"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "ztraty_pct"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percent"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "dns_ms"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "suffix: ms"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "pingu"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "none"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "plmn"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "23001": {
+                        "text": "T-Mobile CZ",
+                        "index": 0
+                      },
+                      "23003": {
+                        "text": "Vodafone CZ",
+                        "index": 1
+                      },
+                      "23101": {
+                        "text": "Orange Slovakia",
+                        "index": 2
+                      },
+                      "23102": {
+                        "text": "T-Mobile Slovakia",
+                        "index": 3
+                      },
+                      "23201": {
+                        "text": "A1 Austria",
+                        "index": 4
+                      },
+                      "23203": {
+                        "text": "Magenta T-Mobile Austria",
+                        "index": 5
+                      },
+                      "23205": {
+                        "text": "3 Austria",
+                        "index": 6
+                      },
+                      "26001": {
+                        "text": "Plus Poland",
+                        "index": 7
+                      },
+                      "26002": {
+                        "text": "T-Mobile Poland",
+                        "index": 8
+                      },
+                      "26003": {
+                        "text": "Orange Poland",
+                        "index": 9
+                      },
+                      "26006": {
+                        "text": "Play Poland",
+                        "index": 10
+                      },
+                      "26201": {
+                        "text": "T-Mobile Germany",
+                        "index": 11
+                      },
+                      "26202": {
+                        "text": "Vodafone Germany",
+                        "index": 12
+                      },
+                      "26207": {
+                        "text": "Telefonica Germany",
+                        "index": 13
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ],
+          "countRows": false,
+          "fields": ""
+        }
+      },
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {},
+            "renameByName": {
+              "_time": "Kdy",
+              "plmn": "Síť",
+              "rat": "RAT",
+              "rtt_ms": "RTT medián",
+              "rtt_max_ms": "RTT max (medián)",
+              "ztraty_pct": "Ztráty pingu",
+              "dns_ms": "DNS medián",
+              "pingu": "Pingů"
+            },
+            "indexByName": {
+              "plmn": 0,
+              "rat": 1,
+              "rtt_ms": 2,
+              "rtt_max_ms": 3,
+              "ztraty_pct": 4,
+              "dns_ms": 5,
+              "pingu": 6
+            }
+          }
+        }
+      ],
+      "datasource": {
+        "type": "influxdb",
+        "uid": "${DS_INFLUX}"
+      },
+      "description": "Ping 3× na 8.8.8.8 a překlad jména hubu hned po odeslání telemetrie, kdy je rádio ještě připojené; mediány na kombinaci. Odliší potíže páteřní sítě od potíží rádia. V zahraničí obsahuje i cestu domů přes domovské APN.",
+      "id": 22,
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 0,
+        "y": 47
+      }
+    },
+    {
+      "type": "table",
+      "title": "Zprávy z cloudu do uzlu",
+      "targets": [
+        {
+          "refId": "A",
+          "query": "d = from(bucket: \"iot\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"telemetry\" and (r._field == \"dl.n_ok\" or r._field == \"dl.lat3_ms\" or r._field == \"dl.late\"))|> filter(fn: (r) => (not exists r.rat or r.rat =~ /^${rat:regex}$/) and (not exists r.plmn or r.plmn =~ /^${plmn:regex}$/)) |> filter(fn: (r) => exists r.plmn and exists r.rat) |> keep(columns: [\"_time\", \"_value\", \"_field\", \"plmn\", \"rat\"])\nok = d |> filter(fn: (r) => r._field == \"dl.n_ok\") |> map(fn: (r) => ({r with _value: if float(v: r._value) >= 3.0 then 100.0 else 0.0, _field: \"ok\"})) |> group(columns: [\"plmn\", \"rat\", \"_field\"]) |> mean()\nnn = d |> filter(fn: (r) => r._field == \"dl.n_ok\") |> map(fn: (r) => ({r with _value: 1.0, _field: \"n\"})) |> group(columns: [\"plmn\", \"rat\", \"_field\"]) |> sum()\nlt = d |> filter(fn: (r) => r._field == \"dl.lat3_ms\") |> group(columns: [\"plmn\", \"rat\", \"_field\"]) |> median()\nla = d |> filter(fn: (r) => r._field == \"dl.late\") |> group(columns: [\"plmn\", \"rat\", \"_field\"]) |> sum()\ntx = from(bucket: \"iot\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"dl_tx\" and r._field == \"n\" and r.ok == \"false\")|> filter(fn: (r) => (not exists r.rat or r.rat =~ /^${rat:regex}$/) and (not exists r.plmn or r.plmn =~ /^${plmn:regex}$/)) |> filter(fn: (r) => exists r.plmn and exists r.rat) |> keep(columns: [\"_time\", \"_value\", \"plmn\", \"rat\"]) |> map(fn: (r) => ({r with _field: \"txf\"})) |> group(columns: [\"plmn\", \"rat\", \"_field\"]) |> sum()\nunion(tables: [ok, nn, lt, la, tx]) |> group(columns: [\"plmn\", \"rat\"]) |> reduce(identity: {ok: 0.0, n: 0.0, lat3: 0.0, late: 0.0, txf: 0.0}, fn: (r, accumulator) => ({ok: if r._field == \"ok\" then float(v: r._value) else accumulator.ok, n: if r._field == \"n\" then float(v: r._value) else accumulator.n, lat3: if r._field == \"dl.lat3_ms\" then float(v: r._value) else accumulator.lat3, late: if r._field == \"dl.late\" then float(v: r._value) else accumulator.late, txf: if r._field == \"txf\" then float(v: r._value) else accumulator.txf})) |> filter(fn: (r) => r.n > 0.0 or r.txf > 0.0) |> group() |> map(fn: (r) => ({plmn: r.plmn, rat: r.rat, testu: r.n, uplnych_pct: r.ok, lat3_ms: r.lat3, pozdnich: r.late, chyby_odesilatele: r.txf})) |> sort(columns: [\"plmn\", \"rat\"])",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "${DS_INFLUX}"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 2,
+          "noValue": "—",
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "minWidth": 80
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "rat"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "nbiot": {
+                        "text": "NB-IoT",
+                        "index": 0
+                      },
+                      "catm": {
+                        "text": "LTE-M",
+                        "index": 1
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "n"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "none"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "testu"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "none"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "uplnych_pct"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percent"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "lat3_ms"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "suffix: ms"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "pozdnich"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "none"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "chyby_odesilatele"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "none"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "plmn"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "23001": {
+                        "text": "T-Mobile CZ",
+                        "index": 0
+                      },
+                      "23003": {
+                        "text": "Vodafone CZ",
+                        "index": 1
+                      },
+                      "23101": {
+                        "text": "Orange Slovakia",
+                        "index": 2
+                      },
+                      "23102": {
+                        "text": "T-Mobile Slovakia",
+                        "index": 3
+                      },
+                      "23201": {
+                        "text": "A1 Austria",
+                        "index": 4
+                      },
+                      "23203": {
+                        "text": "Magenta T-Mobile Austria",
+                        "index": 5
+                      },
+                      "23205": {
+                        "text": "3 Austria",
+                        "index": 6
+                      },
+                      "26001": {
+                        "text": "Plus Poland",
+                        "index": 7
+                      },
+                      "26002": {
+                        "text": "T-Mobile Poland",
+                        "index": 8
+                      },
+                      "26003": {
+                        "text": "Orange Poland",
+                        "index": 9
+                      },
+                      "26006": {
+                        "text": "Play Poland",
+                        "index": 10
+                      },
+                      "26201": {
+                        "text": "T-Mobile Germany",
+                        "index": 11
+                      },
+                      "26202": {
+                        "text": "Vodafone Germany",
+                        "index": 12
+                      },
+                      "26207": {
+                        "text": "Telefonica Germany",
+                        "index": 13
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ],
+          "countRows": false,
+          "fields": ""
+        }
+      },
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {},
+            "renameByName": {
+              "_time": "Kdy",
+              "plmn": "Síť",
+              "rat": "RAT",
+              "n": "Vzorků",
+              "ok": "Data prošla",
+              "testu": "Testů",
+              "uplnych_pct": "Úplných 3/3",
+              "lat3_ms": "3. zpráva po PUBACK",
+              "pozdnich": "Pozdních",
+              "chyby_odesilatele": "Chyby odesílatele"
+            },
+            "indexByName": {
+              "plmn": 0,
+              "rat": 1,
+              "testu": 2,
+              "uplnych_pct": 3,
+              "lat3_ms": 4,
+              "pozdnich": 5,
+              "chyby_odesilatele": 6
+            }
+          }
+        }
+      ],
+      "datasource": {
+        "type": "influxdb",
+        "uid": "${DS_INFLUX}"
+      },
+      "description": "RPi pošle na žádost uzlu 3 zprávy z cloudu (C2D) a uzel 20 s čeká. Úplné = všechny 3 ve správném pořadí a se správným součtem. Chyby odesílatele jsou chyby RPi nebo Azure, ne mobilní sítě.",
+      "id": 23,
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 12,
+        "y": 47
+      }
+    },
+    {
+      "type": "table",
+      "title": "Zpráva po uvolnění rádia",
+      "targets": [
+        {
+          "refId": "A",
+          "query": "d = from(bucket: \"iot\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"telemetry\" and (r._field == \"dl.idle\" or r._field == \"dl.idle_ms\"))|> filter(fn: (r) => (not exists r.rat or r.rat =~ /^${rat:regex}$/) and (not exists r.plmn or r.plmn =~ /^${plmn:regex}$/)) |> filter(fn: (r) => exists r.plmn and exists r.rat) |> keep(columns: [\"_time\", \"_value\", \"_field\", \"plmn\", \"rat\"])\nst = d |> filter(fn: (r) => r._field == \"dl.idle\") |> map(fn: (r) => ({r with _field: string(v: r._value), _value: 1.0})) |> group(columns: [\"plmn\", \"rat\", \"_field\"]) |> sum()\nms = d |> filter(fn: (r) => r._field == \"dl.idle_ms\") |> group(columns: [\"plmn\", \"rat\", \"_field\"]) |> median()\nunion(tables: [st, ms]) |> group(columns: [\"plmn\", \"rat\"]) |> reduce(identity: {ok: 0.0, to: 0.0, nat: 0.0, rrc: 0.0, ms: -999999.0}, fn: (r, accumulator) => ({ok: if r._field == \"ok\" then float(v: r._value) else accumulator.ok, to: if r._field == \"timeout\" then float(v: r._value) else accumulator.to, nat: if r._field == \"nat_limit\" then float(v: r._value) else accumulator.nat, rrc: if r._field == \"rrc_still\" then float(v: r._value) else accumulator.rrc, ms: if r._field == \"dl.idle_ms\" then float(v: r._value) else accumulator.ms})) |> group() |> map(fn: (r) => ({plmn: r.plmn, rat: r.rat, idle_testu: r.ok + r.to + r.nat + r.rrc, idle_ok: r.ok, idle_ms: r.ms, idle_timeout: r.to, idle_rrc: r.rrc, idle_nat: r.nat})) |> sort(columns: [\"plmn\", \"rat\"])",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "${DS_INFLUX}"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 2,
+          "noValue": "—",
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "minWidth": 80
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "rat"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "nbiot": {
+                        "text": "NB-IoT",
+                        "index": 0
+                      },
+                      "catm": {
+                        "text": "LTE-M",
+                        "index": 1
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "idle_testu"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "none"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "idle_ok"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "none"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "idle_ms"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "suffix: ms"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "-999999": {
+                        "text": "—",
+                        "index": 0
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "idle_timeout"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "none"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "idle_rrc"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "none"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "idle_nat"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "none"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "plmn"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "23001": {
+                        "text": "T-Mobile CZ",
+                        "index": 0
+                      },
+                      "23003": {
+                        "text": "Vodafone CZ",
+                        "index": 1
+                      },
+                      "23101": {
+                        "text": "Orange Slovakia",
+                        "index": 2
+                      },
+                      "23102": {
+                        "text": "T-Mobile Slovakia",
+                        "index": 3
+                      },
+                      "23201": {
+                        "text": "A1 Austria",
+                        "index": 4
+                      },
+                      "23203": {
+                        "text": "Magenta T-Mobile Austria",
+                        "index": 5
+                      },
+                      "23205": {
+                        "text": "3 Austria",
+                        "index": 6
+                      },
+                      "26001": {
+                        "text": "Plus Poland",
+                        "index": 7
+                      },
+                      "26002": {
+                        "text": "T-Mobile Poland",
+                        "index": 8
+                      },
+                      "26003": {
+                        "text": "Orange Poland",
+                        "index": 9
+                      },
+                      "26006": {
+                        "text": "Play Poland",
+                        "index": 10
+                      },
+                      "26201": {
+                        "text": "T-Mobile Germany",
+                        "index": 11
+                      },
+                      "26202": {
+                        "text": "Vodafone Germany",
+                        "index": 12
+                      },
+                      "26207": {
+                        "text": "Telefonica Germany",
+                        "index": 13
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ],
+          "countRows": false,
+          "fields": ""
+        }
+      },
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {},
+            "renameByName": {
+              "_time": "Kdy",
+              "plmn": "Síť",
+              "rat": "RAT",
+              "ok": "Data prošla",
+              "idle_testu": "Testů",
+              "idle_ok": "Doručeno",
+              "idle_ms": "Za (od uvolnění)",
+              "idle_timeout": "Nedorazila",
+              "idle_rrc": "Rádio připojené",
+              "idle_nat": "Nelze testovat"
+            },
+            "indexByName": {
+              "plmn": 0,
+              "rat": 1,
+              "idle_testu": 2,
+              "idle_ok": 3,
+              "idle_ms": 4,
+              "idle_timeout": 5,
+              "idle_rrc": 6,
+              "idle_nat": 7
+            }
+          }
+        }
+      ],
+      "datasource": {
+        "type": "influxdb",
+        "uid": "${DS_INFLUX}"
+      },
+      "description": "Jedna zpráva z cloudu navíc, poslaná až po uvolnění rádia (RRC idle): dostane se k uzlu, který rádio zrovna nepoužívá? Doručeno = přišla po uvolnění (čas od uvolnění, medián). Nedorazila = vypršel čas. Rádio připojené = přišla dřív, test nic neprokázal. Nelze testovat = síť drží rádio déle, než APN udrží spojení.",
+      "id": 24,
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 0,
+        "y": 54
+      }
+    },
+    {
+      "type": "table",
+      "title": "Jak dlouho APN drží tichý uzel",
+      "targets": [
+        {
+          "refId": "A",
+          "query": "from(bucket: \"iot\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"nat_probe\" and (r._field == \"ok_max_s\" or r._field == \"fail_min_s\"))|> filter(fn: (r) => (not exists r.rat or r.rat =~ /^${rat:regex}$/) and (not exists r.plmn or r.plmn =~ /^${plmn:regex}$/)) |> filter(fn: (r) => exists r.plmn and exists r.rat) |> keep(columns: [\"_time\", \"_value\", \"_field\", \"plmn\", \"rat\"]) |> group(columns: [\"plmn\", \"rat\", \"_time\"]) |> reduce(identity: {ok: -999999.0, bad: -999999.0}, fn: (r, accumulator) => ({ok: if r._field == \"ok_max_s\" then float(v: r._value) else accumulator.ok, bad: if r._field == \"fail_min_s\" then float(v: r._value) else accumulator.bad})) |> group() |> map(fn: (r) => ({_time: r._time, plmn: r.plmn, rat: r.rat, ok_max_s: r.ok, fail_min_s: r.bad})) |> sort(columns: [\"_time\"], desc: true)",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "${DS_INFLUX}"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 2,
+          "noValue": "—",
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "minWidth": 80
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "rat"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "nbiot": {
+                        "text": "NB-IoT",
+                        "index": 0
+                      },
+                      "catm": {
+                        "text": "LTE-M",
+                        "index": 1
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "ok_max_s"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "s"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "-999999": {
+                        "text": "—",
+                        "index": 0
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "fail_min_s"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "s"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "-999999": {
+                        "text": "—",
+                        "index": 0
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "plmn"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "23001": {
+                        "text": "T-Mobile CZ",
+                        "index": 0
+                      },
+                      "23003": {
+                        "text": "Vodafone CZ",
+                        "index": 1
+                      },
+                      "23101": {
+                        "text": "Orange Slovakia",
+                        "index": 2
+                      },
+                      "23102": {
+                        "text": "T-Mobile Slovakia",
+                        "index": 3
+                      },
+                      "23201": {
+                        "text": "A1 Austria",
+                        "index": 4
+                      },
+                      "23203": {
+                        "text": "Magenta T-Mobile Austria",
+                        "index": 5
+                      },
+                      "23205": {
+                        "text": "3 Austria",
+                        "index": 6
+                      },
+                      "26001": {
+                        "text": "Plus Poland",
+                        "index": 7
+                      },
+                      "26002": {
+                        "text": "T-Mobile Poland",
+                        "index": 8
+                      },
+                      "26003": {
+                        "text": "Orange Poland",
+                        "index": 9
+                      },
+                      "26006": {
+                        "text": "Play Poland",
+                        "index": 10
+                      },
+                      "26201": {
+                        "text": "T-Mobile Germany",
+                        "index": 11
+                      },
+                      "26202": {
+                        "text": "Vodafone Germany",
+                        "index": 12
+                      },
+                      "26207": {
+                        "text": "Telefonica Germany",
+                        "index": 13
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ],
+          "countRows": false,
+          "fields": ""
+        }
+      },
+      "timeFrom": "30d",
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {},
+            "renameByName": {
+              "_time": "Kdy",
+              "plmn": "Síť",
+              "rat": "RAT",
+              "ok": "Data prošla",
+              "ok_max_s": "Ještě dorazila po",
+              "fail_min_s": "Už nedorazila po"
+            },
+            "indexByName": {
+              "_time": 0,
+              "plmn": 1,
+              "rat": 2,
+              "ok_max_s": 3,
+              "fail_min_s": 4
+            }
+          }
+        }
+      ],
+      "datasource": {
+        "type": "influxdb",
+        "uid": "${DS_INFLUX}"
+      },
+      "description": "Ruční test (příkaz BLE nat), proto 30 dní: uzel otevře jedno spojení MQTT a nechává ho mlčet stále déle. Nejdelší ticho, po kterém zpráva z cloudu ještě dorazila, a nejkratší, po kterém už ne — mezi nimi APN (NAT) spojení zapomene.",
+      "id": 25,
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 12,
+        "y": 54
+      }
+    }
+  ]
+}
