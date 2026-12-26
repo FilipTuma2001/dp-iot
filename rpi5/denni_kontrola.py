@@ -31,7 +31,13 @@ WARN.
 The mode B cost compares only snapshots WITHOUT the sleep watch and the
 floor calibration (both add minutes on purpose).
 
+12.3 S1: two nodes write to one bucket. Every query is limited to ONE
+device (with_device); without --device the whole list runs for the kit and
+for every other device heard in the last DEV_WINDOW, each under its own
+heading. The kit is always checked -- a dead one must not vanish.
+
 Options (the Czech names stay -- the crontab uses them):
+    --device ID           only this device (its ID in IoT Hub)
     --tydenni, --weekly   add the checks that make no sense more often
                           than weekly
     --tiche, --quiet      print only lines that are not OK (for cron)
@@ -42,6 +48,7 @@ import calendar
 import csv
 import io
 import os
+import re
 import sys
 import time
 import urllib.error
@@ -61,6 +68,12 @@ URL = os.environ.get("INFLUX_URL", "http://localhost:8086").rstrip("/")
 TOKEN = os.environ.get("INFLUX_TOKEN", "")
 ORG = os.environ.get("INFLUX_ORG", "dp")
 BUCKET = os.environ.get("INFLUX_BUCKET", "iot")
+
+# 12.3 S1: the kit, the window that finds the other nodes, the node being
+# checked now (None = no filter, only for the query that looks for them)
+DEVICE_KIT = "bg95-pico-01"
+DEV_WINDOW = "-48h"
+DEVICE = [DEVICE_KIT]
 
 # Expected cadence from config.py of FW 11.03. Change here when it changes.
 INTERVAL_A_S = 600          # telemetry
@@ -131,10 +144,29 @@ def _rows(csv_text):
     return out
 
 
+def with_device(q, device):
+    """The device filter right after the range() of every from(BUCKET)."""
+    if not device:
+        return q
+    return re.sub(r"(from\(bucket: BUCKET\) \|> range\([^()]*\))",
+                  lambda m: m.group(1) + ' |> filter(fn: (r) => '
+                  'r.device == "%s")' % device, q)
+
+
+def devices():
+    """The kit first, then the others heard in DEV_WINDOW -> (list, error)."""
+    r, err = query('from(bucket: BUCKET) |> range(start: ' + DEV_WINDOW + ') '
+                   '|> filter(fn: (r) => r._measurement == "telemetry" and '
+                   'r._field == "seq") |> keep(columns: ["device"]) '
+                   '|> group() |> distinct(column: "device")')
+    found = set(x.get("_value") for x in r) - {None, "", DEVICE_KIT}
+    return [DEVICE_KIT] + sorted(found), err
+
+
 def query(q):
     """(rows, error). The error is NOT swallowed -- a failed query must not
     look like a query that found nothing."""
-    q = q.replace("BUCKET", '"%s"' % BUCKET)
+    q = with_device(q, DEVICE[0]).replace("BUCKET", '"%s"' % BUCKET)
     req = urllib.request.Request(
         "%s/api/v2/query?org=%s" % (URL, urllib.parse.quote(ORG)),
         data=q.encode("utf-8"),
@@ -1406,16 +1438,8 @@ DAILY = [
 WEEKLY = [("hours of day", c_hours)]
 
 
-def main(argv):
-    if not TOKEN:
-        print("ERROR: INFLUX_TOKEN is not set (set -a; . ./.env)")
-        return 2
-    quiet = "--tiche" in argv or "--quiet" in argv
-    weekly = "--tydenni" in argv or "--weekly" in argv
-    checks = list(DAILY) + (list(WEEKLY) if weekly else [])
-    print("DAILY CHECK  %s  bucket %s" % (time.strftime("%Y-%m-%d %H:%M"),
-                                         BUCKET))
-    print("=" * 70)
+def run_checks(checks, quiet):
+    """All checks of the current device -> (WARNs, ERRORs), printed."""
     score = {"OK": 0, "WARN": 0, "ERROR": 0}
     for name, fn in checks:
         try:
@@ -1428,7 +1452,38 @@ def main(argv):
     print("=" * 70)
     print("OK %d, WARN %d, ERROR %d" % (score["OK"], score["WARN"],
                                         score["ERROR"]))
-    return 2 if score["ERROR"] else (1 if score["WARN"] else 0)
+    return score["WARN"], score["ERROR"]
+
+
+def main(argv):
+    if not TOKEN:
+        print("ERROR: INFLUX_TOKEN is not set (set -a; . ./.env)")
+        return 2
+    quiet = "--tiche" in argv or "--quiet" in argv
+    weekly = "--tydenni" in argv or "--weekly" in argv
+    checks = list(DAILY) + (list(WEEKLY) if weekly else [])
+    warn = err = 0
+    if "--device" in argv:
+        i = argv.index("--device") + 1
+        if i >= len(argv) or not re.match(r"^[A-Za-z0-9._:-]+$", argv[i]):
+            print("ERROR: --device needs the device ID")
+            return 2
+        devs = [argv[i]]
+    else:
+        DEVICE[0] = None
+        devs, e = devices()
+        if e:
+            print("  %-6s %-20s %s" % ("ERROR", "devices", e))
+            err += 1
+    for dev in devs:
+        DEVICE[0] = dev
+        print("DAILY CHECK  %s  bucket %s  device %s"
+              % (time.strftime("%Y-%m-%d %H:%M"), BUCKET, dev))
+        print("=" * 70)
+        w, e = run_checks(checks, quiet)
+        warn, err = warn + w, err + e
+    DEVICE[0] = DEVICE_KIT
+    return 2 if err else (1 if warn else 0)
 
 
 if __name__ == "__main__":

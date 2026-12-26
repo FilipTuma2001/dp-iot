@@ -64,6 +64,28 @@
   "templating": {
     "list": [
       {
+        "name": "device",
+        "label": "Zařízení",
+        "type": "query",
+        "description": "Uzel podle ID v IoT Hubu. Kit měří celý uzel na 5 V, deska 2A jen větev modemu na 3,3 V.",
+        "datasource": {
+          "type": "influxdb",
+          "uid": "${DS_INFLUX}"
+        },
+        "query": "import \"influxdata/influxdb/schema\"\nschema.tagValues(bucket: \"iot\", tag: \"device\", start: -90d)",
+        "refresh": 1,
+        "includeAll": false,
+        "multi": false,
+        "sort": 1,
+        "hide": 0,
+        "options": [],
+        "current": {
+          "selected": true,
+          "text": "bg95-pico-01",
+          "value": "bg95-pico-01"
+        }
+      },
+      {
         "name": "rat",
         "label": "RAT",
         "type": "query",
@@ -72,7 +94,7 @@
           "type": "influxdb",
           "uid": "${DS_INFLUX}"
         },
-        "query": "from(bucket: \"iot\") |> range(start: -30d)\n  |> filter(fn: (r) => r._measurement == \"telemetry\" and r._field == \"seq\")\n  |> filter(fn: (r) => exists r.rat)\n  |> group(columns: [\"rat\"]) |> count()\n  |> filter(fn: (r) => r._value >= 10)\n  |> keep(columns: [\"rat\"]) |> rename(columns: {rat: \"_value\"})\n  |> group() |> sort(columns: [\"_value\"])",
+        "query": "from(bucket: \"iot\") |> range(start: -30d) |> filter(fn: (r) => r.device == \"${device}\")\n  |> filter(fn: (r) => r._measurement == \"telemetry\" and r._field == \"seq\")\n  |> filter(fn: (r) => exists r.rat)\n  |> group(columns: [\"rat\"]) |> count()\n  |> filter(fn: (r) => r._value >= 10)\n  |> keep(columns: [\"rat\"]) |> rename(columns: {rat: \"_value\"})\n  |> group() |> sort(columns: [\"_value\"])",
         "refresh": 2,
         "includeAll": true,
         "allValue": ".*",
@@ -99,7 +121,7 @@
           "type": "influxdb",
           "uid": "${DS_INFLUX}"
         },
-        "query": "from(bucket: \"iot\") |> range(start: -30d)\n  |> filter(fn: (r) => r._measurement == \"telemetry\" and r._field == \"seq\")\n  |> filter(fn: (r) => exists r.plmn and r.plmn =~ /^[0-9]{5,6}$/)\n  |> group(columns: [\"plmn\"]) |> count()\n  |> filter(fn: (r) => r._value >= 10)\n  |> keep(columns: [\"plmn\"]) |> rename(columns: {plmn: \"_value\"})\n  |> group() |> sort(columns: [\"_value\"])",
+        "query": "from(bucket: \"iot\") |> range(start: -30d) |> filter(fn: (r) => r.device == \"${device}\")\n  |> filter(fn: (r) => r._measurement == \"telemetry\" and r._field == \"seq\")\n  |> filter(fn: (r) => exists r.plmn and r.plmn =~ /^[0-9]{5,6}$/)\n  |> group(columns: [\"plmn\"]) |> count()\n  |> filter(fn: (r) => r._value >= 10)\n  |> keep(columns: [\"plmn\"]) |> rename(columns: {plmn: \"_value\"})\n  |> group() |> sort(columns: [\"_value\"])",
         "refresh": 2,
         "includeAll": true,
         "allValue": ".*",
@@ -180,7 +202,7 @@
       "targets": [
         {
           "refId": "A",
-          "query": "from(bucket: \"iot\") |> range(start: -7d) |> filter(fn: (r) => r._measurement == \"telemetry\" and r._field == \"seq\") |> keep(columns: [\"_time\", \"_value\"]) |> group() |> sort(columns: [\"_time\"]) |> last() |> map(fn: (r) => ({_time: r._time, _value: float(v: int(v: now()) - int(v: r._time)) / 60000000000.0}))",
+          "query": "from(bucket: \"iot\") |> range(start: -7d) |> filter(fn: (r) => r.device == \"${device}\") |> filter(fn: (r) => r._measurement == \"telemetry\" and r._field == \"seq\") |> keep(columns: [\"_time\", \"_value\"]) |> group() |> sort(columns: [\"_time\"]) |> last() |> map(fn: (r) => ({_time: r._time, _value: float(v: int(v: now()) - int(v: r._time)) / 60000000000.0}))",
           "datasource": {
             "type": "influxdb",
             "uid": "${DS_INFLUX}"
@@ -240,7 +262,7 @@
       "targets": [
         {
           "refId": "A",
-          "query": "from(bucket: \"iot\") |> range(start: -24h) |> filter(fn: (r) => r._measurement == \"telemetry\" and r._field == \"seq\") |> keep(columns: [\"_time\", \"_value\"]) |> group() |> count()",
+          "query": "from(bucket: \"iot\") |> range(start: -24h) |> filter(fn: (r) => r.device == \"${device}\") |> filter(fn: (r) => r._measurement == \"telemetry\" and r._field == \"seq\") |> keep(columns: [\"_time\", \"_value\"]) |> group() |> count()",
           "datasource": {
             "type": "influxdb",
             "uid": "${DS_INFLUX}"
@@ -266,7 +288,7 @@
       "targets": [
         {
           "refId": "A",
-          "query": "import \"dict\"\nnames = [\"23001\": \"T-Mobile CZ\", \"23003\": \"Vodafone CZ\", \"23101\": \"Orange Slovakia\", \"23102\": \"T-Mobile Slovakia\", \"23201\": \"A1 Austria\", \"23203\": \"Magenta T-Mobile Austria\", \"23205\": \"3 Austria\", \"26001\": \"Plus Poland\", \"26002\": \"T-Mobile Poland\", \"26003\": \"Orange Poland\", \"26006\": \"Play Poland\", \"26201\": \"T-Mobile Germany\", \"26202\": \"Vodafone Germany\", \"26207\": \"Telefonica Germany\"] // @PLMN_NAMES\nfrom(bucket: \"iot\") |> range(start: -7d) |> filter(fn: (r) => r._measurement == \"telemetry\" and r._field == \"seq\") |> keep(columns: [\"_time\", \"_value\", \"plmn\", \"rat\"]) |> group() |> sort(columns: [\"_time\"]) |> tail(n: 1) |> map(fn: (r) => ({r with age: (int(v: now()) - int(v: r._time)) / 60000000000})) |> map(fn: (r) => ({_value: (if exists r.plmn then dict.get(dict: names, key: r.plmn, default: r.plmn) else \"?\") + \" · \" + (if not exists r.rat then \"?\" else if r.rat == \"nbiot\" then \"NB-IoT\" else if r.rat == \"catm\" then \"LTE-M\" else r.rat) + \" (před \" + (if r.age < 60 then string(v: r.age) + \" min\" else if r.age < 2880 then string(v: r.age / 60) + \" h\" else string(v: r.age / 1440) + \" d\") + \")\"}))",
+          "query": "import \"dict\"\nnames = [\"23001\": \"T-Mobile CZ\", \"23003\": \"Vodafone CZ\", \"23101\": \"Orange Slovakia\", \"23102\": \"T-Mobile Slovakia\", \"23201\": \"A1 Austria\", \"23203\": \"Magenta T-Mobile Austria\", \"23205\": \"3 Austria\", \"26001\": \"Plus Poland\", \"26002\": \"T-Mobile Poland\", \"26003\": \"Orange Poland\", \"26006\": \"Play Poland\", \"26201\": \"T-Mobile Germany\", \"26202\": \"Vodafone Germany\", \"26207\": \"Telefonica Germany\"] // @PLMN_NAMES\nfrom(bucket: \"iot\") |> range(start: -7d) |> filter(fn: (r) => r.device == \"${device}\") |> filter(fn: (r) => r._measurement == \"telemetry\" and r._field == \"seq\") |> keep(columns: [\"_time\", \"_value\", \"plmn\", \"rat\"]) |> group() |> sort(columns: [\"_time\"]) |> tail(n: 1) |> map(fn: (r) => ({r with age: (int(v: now()) - int(v: r._time)) / 60000000000})) |> map(fn: (r) => ({_value: (if exists r.plmn then dict.get(dict: names, key: r.plmn, default: r.plmn) else \"?\") + \" · \" + (if not exists r.rat then \"?\" else if r.rat == \"nbiot\" then \"NB-IoT\" else if r.rat == \"catm\" then \"LTE-M\" else r.rat) + \" (před \" + (if r.age < 60 then string(v: r.age) + \" min\" else if r.age < 2880 then string(v: r.age / 60) + \" h\" else string(v: r.age / 1440) + \" d\") + \")\"}))",
           "datasource": {
             "type": "influxdb",
             "uid": "${DS_INFLUX}"
@@ -375,7 +397,7 @@
       "targets": [
         {
           "refId": "A",
-          "query": "from(bucket: \"iot\") |> range(start: -24h) |> filter(fn: (r) => r._measurement == \"mode_fail\" and r._field == \"pocet\") |> group() |> sum() |> map(fn: (r) => ({r with _value: r._value}))",
+          "query": "from(bucket: \"iot\") |> range(start: -24h) |> filter(fn: (r) => r.device == \"${device}\") |> filter(fn: (r) => r._measurement == \"mode_fail\" and r._field == \"pocet\") |> group() |> sum() |> map(fn: (r) => ({r with _value: r._value}))",
           "datasource": {
             "type": "influxdb",
             "uid": "${DS_INFLUX}"
@@ -390,7 +412,7 @@
       "targets": [
         {
           "refId": "A",
-          "query": "from(bucket: \"iot\") |> range(start: -24h) |> filter(fn: (r) => (r._measurement == \"revive\" or r._measurement == \"rescue\") and r._field == \"pocet\") |> group() |> sum()",
+          "query": "from(bucket: \"iot\") |> range(start: -24h) |> filter(fn: (r) => r.device == \"${device}\") |> filter(fn: (r) => (r._measurement == \"revive\" or r._measurement == \"rescue\") and r._field == \"pocet\") |> group() |> sum()",
           "datasource": {
             "type": "influxdb",
             "uid": "${DS_INFLUX}"
@@ -430,7 +452,7 @@
           "calcs": [
             "lastNotNull"
           ],
-          "fields": "/^_value$/",
+          "fields": "",
           "values": false
         },
         "colorMode": "value",
@@ -530,7 +552,7 @@
       "targets": [
         {
           "refId": "A",
-          "query": "from(bucket: \"iot\") |> range(start: -24h) |> filter(fn: (r) => r._measurement == \"telemetry\" and (r._field == \"ops.pending\" or r._field == \"ops.dropped\")) |> keep(columns: [\"_time\", \"_value\", \"_field\"]) |> group(columns: [\"_field\"]) |> sort(columns: [\"_time\"]) |> last()",
+          "query": "from(bucket: \"iot\") |> range(start: -24h) |> filter(fn: (r) => r.device == \"${device}\") |> filter(fn: (r) => r._measurement == \"telemetry\" and (r._field == \"ops.pending\" or r._field == \"ops.dropped\")) |> keep(columns: [\"_time\", \"_value\", \"_field\"]) |> group(columns: [\"_field\"]) |> sort(columns: [\"_time\"]) |> last()",
           "datasource": {
             "type": "influxdb",
             "uid": "${DS_INFLUX}"
@@ -581,7 +603,7 @@
       "targets": [
         {
           "refId": "A",
-          "query": "from(bucket: \"iot\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"telemetry\" and r._field == \"seq\") |> filter(fn: (r) => (not exists r.rat or r.rat =~ /^${rat:regex}$/) and (not exists r.plmn or r.plmn =~ /^${plmn:regex}$/)) |> keep(columns: [\"_time\", \"_value\"]) |> group() |> sort(columns: [\"_time\"])",
+          "query": "from(bucket: \"iot\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r.device == \"${device}\") |> filter(fn: (r) => r._measurement == \"telemetry\" and r._field == \"seq\") |> filter(fn: (r) => (not exists r.rat or r.rat =~ /^${rat:regex}$/) and (not exists r.plmn or r.plmn =~ /^${plmn:regex}$/)) |> keep(columns: [\"_time\", \"_value\"]) |> group() |> sort(columns: [\"_time\"])",
           "datasource": {
             "type": "influxdb",
             "uid": "${DS_INFLUX}"
@@ -894,7 +916,7 @@
       "targets": [
         {
           "refId": "A",
-          "query": "from(bucket: \"iot\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"mode_fail\" and r._field == \"pocet\") |> filter(fn: (r) => (not exists r.rat or r.rat =~ /^${rat:regex}$/) and (not exists r.plmn or r.plmn =~ /^${plmn:regex}$/)) |> keep(columns: [\"_time\", \"mode\", \"why\", \"plmn\", \"rat\"]) |> group() |> sort(columns: [\"_time\"], desc: true) |> limit(n: 100)",
+          "query": "from(bucket: \"iot\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r.device == \"${device}\") |> filter(fn: (r) => r._measurement == \"mode_fail\" and r._field == \"pocet\") |> filter(fn: (r) => (not exists r.rat or r.rat =~ /^${rat:regex}$/) and (not exists r.plmn or r.plmn =~ /^${plmn:regex}$/)) |> keep(columns: [\"_time\", \"mode\", \"why\", \"plmn\", \"rat\"]) |> group() |> sort(columns: [\"_time\"], desc: true) |> limit(n: 100)",
           "datasource": {
             "type": "influxdb",
             "uid": "${DS_INFLUX}"
@@ -939,7 +961,7 @@
       "targets": [
         {
           "refId": "A",
-          "query": "from(bucket: \"iot\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"revive\" and (r._field == \"t_answer_s\" or r._field == \"t_revive_s\" or r._field == \"i_before_ma\")) |> map(fn: (r) => ({r with plmn: if exists r.plmn then r.plmn else \"?\", why: if exists r.why then r.why else \"?\", level: if exists r.level then r.level else \"?\", cops_kind: if exists r.cops_kind then r.cops_kind else \"unknown\", saw_rdy: if exists r.saw_rdy then r.saw_rdy else \"?\", quiet_before: if exists r.quiet_before then r.quiet_before else \"?\"})) |> keep(columns: [\"_time\", \"_field\", \"_value\", \"plmn\", \"why\", \"level\", \"cops_kind\", \"saw_rdy\", \"quiet_before\"]) |> group() |> pivot(rowKey: [\"_time\", \"plmn\", \"why\", \"level\", \"cops_kind\", \"saw_rdy\", \"quiet_before\"], columnKey: [\"_field\"], valueColumn: \"_value\") |> sort(columns: [\"_time\"], desc: true) |> limit(n: 50)",
+          "query": "from(bucket: \"iot\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r.device == \"${device}\") |> filter(fn: (r) => r._measurement == \"revive\" and (r._field == \"t_answer_s\" or r._field == \"t_revive_s\" or r._field == \"i_before_ma\")) |> map(fn: (r) => ({r with plmn: if exists r.plmn then r.plmn else \"?\", why: if exists r.why then r.why else \"?\", level: if exists r.level then r.level else \"?\", cops_kind: if exists r.cops_kind then r.cops_kind else \"unknown\", saw_rdy: if exists r.saw_rdy then r.saw_rdy else \"?\", quiet_before: if exists r.quiet_before then r.quiet_before else \"?\"})) |> keep(columns: [\"_time\", \"_field\", \"_value\", \"plmn\", \"why\", \"level\", \"cops_kind\", \"saw_rdy\", \"quiet_before\"]) |> group() |> pivot(rowKey: [\"_time\", \"plmn\", \"why\", \"level\", \"cops_kind\", \"saw_rdy\", \"quiet_before\"], columnKey: [\"_field\"], valueColumn: \"_value\") |> sort(columns: [\"_time\"], desc: true) |> limit(n: 50)",
           "datasource": {
             "type": "influxdb",
             "uid": "${DS_INFLUX}"
@@ -1409,7 +1431,7 @@
       "targets": [
         {
           "refId": "A",
-          "query": "from(bucket: \"iot\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"telemetry\" and (r._field == \"ops.reset_why\" or r._field == \"ops.boot\")) |> map(fn: (r) => ({_time: r._time, _field: r._field, _value: string(v: r._value)})) |> group() |> pivot(rowKey: [\"_time\"], columnKey: [\"_field\"], valueColumn: \"_value\") |> filter(fn: (r) => exists r[\"ops.reset_why\"]) |> map(fn: (r) => ({kdy: r._time, reset_why: r[\"ops.reset_why\"], boot: if exists r[\"ops.boot\"] then r[\"ops.boot\"] else \"\"})) |> sort(columns: [\"kdy\"], desc: true) |> limit(n: 50)",
+          "query": "from(bucket: \"iot\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r.device == \"${device}\") |> filter(fn: (r) => r._measurement == \"telemetry\" and (r._field == \"ops.reset_why\" or r._field == \"ops.boot\")) |> map(fn: (r) => ({_time: r._time, _field: r._field, _value: string(v: r._value)})) |> group() |> pivot(rowKey: [\"_time\"], columnKey: [\"_field\"], valueColumn: \"_value\") |> filter(fn: (r) => exists r[\"ops.reset_why\"]) |> map(fn: (r) => ({kdy: r._time, reset_why: r[\"ops.reset_why\"], boot: if exists r[\"ops.boot\"] then r[\"ops.boot\"] else \"\"})) |> sort(columns: [\"kdy\"], desc: true) |> limit(n: 50)",
           "datasource": {
             "type": "influxdb",
             "uid": "${DS_INFLUX}"
@@ -1499,7 +1521,7 @@
       "targets": [
         {
           "refId": "A",
-          "query": "from(bucket: \"iot\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"mode_fail\" and (r._field == \"boots\" or r._field == \"t_silent_s\" or r._field == \"backoff_s\")) |> filter(fn: (r) => r.why == \"modem_silent\") |> keep(columns: [\"_time\", \"_field\", \"_value\", \"mode\", \"silent_est\"]) |> group(columns: []) |> map(fn: (r) => ({r with mode: if exists r.mode then r.mode else \"init\", silent_est: if exists r.silent_est then r.silent_est else \"?\"})) |> pivot(rowKey: [\"_time\", \"mode\", \"silent_est\"], columnKey: [\"_field\"], valueColumn: \"_value\") |> sort(columns: [\"_time\"], desc: true)",
+          "query": "from(bucket: \"iot\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r.device == \"${device}\") |> filter(fn: (r) => r._measurement == \"mode_fail\" and (r._field == \"boots\" or r._field == \"t_silent_s\" or r._field == \"backoff_s\")) |> filter(fn: (r) => r.why == \"modem_silent\") |> keep(columns: [\"_time\", \"_field\", \"_value\", \"mode\", \"silent_est\"]) |> group(columns: []) |> map(fn: (r) => ({r with mode: if exists r.mode then r.mode else \"init\", silent_est: if exists r.silent_est then r.silent_est else \"?\"})) |> pivot(rowKey: [\"_time\", \"mode\", \"silent_est\"], columnKey: [\"_field\"], valueColumn: \"_value\") |> sort(columns: [\"_time\"], desc: true)",
           "datasource": {
             "type": "influxdb",
             "uid": "${DS_INFLUX}"
@@ -1677,7 +1699,7 @@
       "targets": [
         {
           "refId": "A",
-          "query": "from(bucket: \"iot\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"telemetry\" and r._field == \"camped_plmn\") |> filter(fn: (r) => (not exists r.rat or r.rat =~ /^${rat:regex}$/) and (not exists r.plmn or r.plmn =~ /^${plmn:regex}$/)) |> keep(columns: [\"_time\", \"_value\", \"plmn\", \"rat\", \"registered\"]) |> group(columns: []) |> map(fn: (r) => ({r with registered: if exists r.registered then r.registered else \"?\"})) |> rename(columns: {_value: \"oper\"}) |> sort(columns: [\"_time\"], desc: true) |> limit(n: 100)",
+          "query": "from(bucket: \"iot\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r.device == \"${device}\") |> filter(fn: (r) => r._measurement == \"telemetry\" and r._field == \"net.camped_plmn\") |> filter(fn: (r) => (not exists r.rat or r.rat =~ /^${rat:regex}$/) and (not exists r.plmn or r.plmn =~ /^${plmn:regex}$/)) |> keep(columns: [\"_time\", \"_value\", \"plmn\", \"rat\", \"registered\"]) |> group(columns: []) |> map(fn: (r) => ({r with registered: if exists r.registered then r.registered else \"?\"})) |> rename(columns: {_value: \"oper\"}) |> sort(columns: [\"_time\"], desc: true) |> limit(n: 100)",
           "datasource": {
             "type": "influxdb",
             "uid": "${DS_INFLUX}"
@@ -2180,7 +2202,7 @@
       "targets": [
         {
           "refId": "A",
-          "query": "import \"array\"\nfwnow = (union(tables: [array.from(rows: [{_time: 1970-01-01T00:00:00Z, fw: \"\"}]), from(bucket: \"iot\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"telemetry\" and r._field == \"seq\") |> group() |> map(fn: (r) => ({_time: r._time, fw: if exists r.fw then r.fw else \"\"}))]) |> group() |> sort(columns: [\"_time\"]) |> tail(n: 1) |> findRecord(fn: (key) => true, idx: 0)).fw\nfrom(bucket: \"iot\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"telemetry\" or r._measurement == \"snapshot\" or r._measurement == \"state_change\" or r._measurement == \"range_probe\" or r._measurement == \"profile\" or r._measurement == \"gnss\") |> filter(fn: (r) => r._field =~ /^(conn\\.|pwr\\.|net\\.rsrp|net\\.rsrq|net\\.sinr_raw|data\\.|env\\.|timers\\.inactivity_s|t_state_s|t_pdp_s|t_register_s|e_state_mj|inact\\.|gnss)/) |> filter(fn: (r) => r._field !~ /(win_s|vbus_v|_expected|why|rat_used|clean|samples|trigger|celevel|^gnss\\.(lat|lon|hdop)$|^inact\\.n$|^conn\\.rrc_pre$)/) |> filter(fn: (r) => fwnow == \"\" or (exists r.fw and r.fw == fwnow)) |> filter(fn: (r) => (not exists r.rat or r.rat =~ /^${rat:regex}$/) and (not exists r.plmn or r.plmn =~ /^${plmn:regex}$/)) |> map(fn: (r) => ({r with hodnota: string(v: r._value), _value: 1.0})) |> group(columns: [\"_measurement\", \"_field\", \"hodnota\"]) |> sum() |> group(columns: [\"_measurement\", \"_field\"]) |> reduce(identity: {nej: 0.0, celkem: 0.0, ruznych: 0.0, vitez: \"\"}, fn: (r, accumulator) => ({nej: if r._value > accumulator.nej then r._value else accumulator.nej, celkem: accumulator.celkem + r._value, ruznych: accumulator.ruznych + 1.0, vitez: if r._value > accumulator.nej then r.hodnota else accumulator.vitez})) |> map(fn: (r) => ({r with podil: r.nej / r.celkem * 100.0})) |> group() |> filter(fn: (r) => r.celkem >= 8.0) |> keep(columns: [\"_measurement\", \"_field\", \"vitez\", \"podil\", \"celkem\", \"ruznych\"]) |> rename(columns: {_measurement: \"zprava\", _field: \"pole\", vitez: \"nejcastejsi\", podil: \"podil_pct\", celkem: \"n\", ruznych: \"ruznych\"}) |> sort(columns: [\"podil_pct\"], desc: true) |> limit(n: 40)",
+          "query": "import \"array\"\nfwnow = (union(tables: [array.from(rows: [{_time: 1970-01-01T00:00:00Z, fw: \"\"}]), from(bucket: \"iot\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r.device == \"${device}\") |> filter(fn: (r) => r._measurement == \"telemetry\" and r._field == \"seq\") |> group() |> map(fn: (r) => ({_time: r._time, fw: if exists r.fw then r.fw else \"\"}))]) |> group() |> sort(columns: [\"_time\"]) |> tail(n: 1) |> findRecord(fn: (key) => true, idx: 0)).fw\nfrom(bucket: \"iot\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r.device == \"${device}\") |> filter(fn: (r) => r._measurement == \"telemetry\" or r._measurement == \"snapshot\" or r._measurement == \"state_change\" or r._measurement == \"range_probe\" or r._measurement == \"profile\" or r._measurement == \"gnss\") |> filter(fn: (r) => r._field =~ /^(conn\\.|pwr\\.|net\\.rsrp|net\\.rsrq|net\\.sinr_raw|data\\.|env\\.|timers\\.inactivity_s|t_state_s|t_pdp_s|t_register_s|e_state_mj|inact\\.|gnss)/) |> filter(fn: (r) => r._field !~ /(win_s|vbus_v|_expected|why|rat_used|clean|samples|trigger|celevel|^gnss\\.(lat|lon|hdop)$|^inact\\.n$|^conn\\.rrc_pre$)/) |> filter(fn: (r) => fwnow == \"\" or (exists r.fw and r.fw == fwnow)) |> filter(fn: (r) => (not exists r.rat or r.rat =~ /^${rat:regex}$/) and (not exists r.plmn or r.plmn =~ /^${plmn:regex}$/)) |> map(fn: (r) => ({r with hodnota: string(v: r._value), _value: 1.0})) |> group(columns: [\"_measurement\", \"_field\", \"hodnota\"]) |> sum() |> group(columns: [\"_measurement\", \"_field\"]) |> reduce(identity: {nej: 0.0, celkem: 0.0, ruznych: 0.0, vitez: \"\"}, fn: (r, accumulator) => ({nej: if r._value > accumulator.nej then r._value else accumulator.nej, celkem: accumulator.celkem + r._value, ruznych: accumulator.ruznych + 1.0, vitez: if r._value > accumulator.nej then r.hodnota else accumulator.vitez})) |> map(fn: (r) => ({r with podil: r.nej / r.celkem * 100.0})) |> group() |> filter(fn: (r) => r.celkem >= 8.0) |> keep(columns: [\"_measurement\", \"_field\", \"vitez\", \"podil\", \"celkem\", \"ruznych\"]) |> rename(columns: {_measurement: \"zprava\", _field: \"pole\", vitez: \"nejcastejsi\", podil: \"podil_pct\", celkem: \"n\", ruznych: \"ruznych\"}) |> sort(columns: [\"podil_pct\"], desc: true) |> limit(n: 40)",
           "datasource": {
             "type": "influxdb",
             "uid": "${DS_INFLUX}"
@@ -2269,7 +2291,7 @@
       "targets": [
         {
           "refId": "A",
-          "query": "from(bucket: \"iot\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"telemetry\" and (r._field == \"env.t_c\" or r._field == \"env.rh_pct\")) |> keep(columns: [\"_time\", \"_value\", \"_field\"]) |> group(columns: [\"_field\"])",
+          "query": "from(bucket: \"iot\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r.device == \"${device}\") |> filter(fn: (r) => r._measurement == \"telemetry\" and (r._field == \"env.t_c\" or r._field == \"env.rh_pct\")) |> keep(columns: [\"_time\", \"_value\", \"_field\"]) |> group(columns: [\"_field\"])",
           "datasource": {
             "type": "influxdb",
             "uid": "${DS_INFLUX}"
@@ -2510,7 +2532,7 @@
       "targets": [
         {
           "refId": "A",
-          "query": "import \"date\"\nfrom(bucket: \"iot\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"telemetry\" and r._field == \"seq\") |> filter(fn: (r) => (not exists r.rat or r.rat =~ /^${rat:regex}$/) and (not exists r.plmn or r.plmn =~ /^${plmn:regex}$/)) |> map(fn: (r) => ({r with hod: date.hour(t: r._time), _value: 1.0})) |> group(columns: [\"plmn\", \"rat\", \"hod\"]) |> sum() |> group(columns: [\"plmn\", \"rat\"]) |> reduce(identity: {n: 0.0, hodin: 0.0}, fn: (r, accumulator) => ({n: accumulator.n + r._value, hodin: accumulator.hodin + 1.0})) |> map(fn: (r) => ({r with podil_hodin: r.hodin / 24.0 * 100.0})) |> group() |> sort(columns: [\"plmn\", \"rat\"])",
+          "query": "import \"date\"\nfrom(bucket: \"iot\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r.device == \"${device}\") |> filter(fn: (r) => r._measurement == \"telemetry\" and r._field == \"seq\") |> filter(fn: (r) => (not exists r.rat or r.rat =~ /^${rat:regex}$/) and (not exists r.plmn or r.plmn =~ /^${plmn:regex}$/)) |> map(fn: (r) => ({r with hod: date.hour(t: r._time), _value: 1.0})) |> group(columns: [\"plmn\", \"rat\", \"hod\"]) |> sum() |> group(columns: [\"plmn\", \"rat\"]) |> reduce(identity: {n: 0.0, hodin: 0.0}, fn: (r, accumulator) => ({n: accumulator.n + r._value, hodin: accumulator.hodin + 1.0})) |> map(fn: (r) => ({r with podil_hodin: r.hodin / 24.0 * 100.0})) |> group() |> sort(columns: [\"plmn\", \"rat\"])",
           "datasource": {
             "type": "influxdb",
             "uid": "${DS_INFLUX}"
@@ -2541,7 +2563,7 @@
       "targets": [
         {
           "refId": "A",
-          "query": "from(bucket: \"iot\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"telemetry\" and r._field == \"ops.mem_free_gc\") |> keep(columns: [\"_time\", \"_value\"])",
+          "query": "from(bucket: \"iot\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r.device == \"${device}\") |> filter(fn: (r) => r._measurement == \"telemetry\" and r._field == \"ops.mem_free_gc\") |> keep(columns: [\"_time\", \"_value\"])",
           "datasource": {
             "type": "influxdb",
             "uid": "${DS_INFLUX}"
@@ -2634,7 +2656,7 @@
       "targets": [
         {
           "refId": "A",
-          "query": "sc = from(bucket: \"iot\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"slot_close\" and r._field == \"why\" and r._value == \"rotate\")|> filter(fn: (r) => (not exists r.rat or r.rat =~ /^${rat:regex}$/) and (not exists r.plmn or r.plmn =~ /^${plmn:regex}$/)) |> keep(columns: [\"_time\", \"_value\"]) |> map(fn: (r) => ({r with _value: 1.0, _field: \"c\"})) |> group(columns: [\"_field\"]) |> sum()\nsw = from(bucket: \"iot\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"state_change\" and r._field == \"e_state_mj\")|> filter(fn: (r) => (not exists r.rat or r.rat =~ /^${rat:regex}$/) and (not exists r.plmn or r.plmn =~ /^${plmn:regex}$/)) |> keep(columns: [\"_time\", \"_value\"]) |> map(fn: (r) => ({r with _value: 1.0, _field: \"s\"})) |> group(columns: [\"_field\"]) |> sum()\nunion(tables: [sc, sw]) |> group() |> reduce(identity: {c: 0.0, s: 0.0}, fn: (r, accumulator) => ({c: if r._field == \"c\" then float(v: r._value) else accumulator.c, s: if r._field == \"s\" then float(v: r._value) else accumulator.s})) |> map(fn: (r) => ({prepnuti: r.s, uzavreno: r.c}))",
+          "query": "sc = from(bucket: \"iot\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r.device == \"${device}\") |> filter(fn: (r) => r._measurement == \"slot_close\" and r._field == \"why\" and r._value == \"rotate\")|> filter(fn: (r) => (not exists r.rat or r.rat =~ /^${rat:regex}$/) and (not exists r.plmn or r.plmn =~ /^${plmn:regex}$/)) |> keep(columns: [\"_time\", \"_value\"]) |> map(fn: (r) => ({r with _value: 1.0, _field: \"c\"})) |> group(columns: [\"_field\"]) |> sum()\nsw = from(bucket: \"iot\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r.device == \"${device}\") |> filter(fn: (r) => r._measurement == \"state_change\" and r._field == \"e_state_mj\")|> filter(fn: (r) => (not exists r.rat or r.rat =~ /^${rat:regex}$/) and (not exists r.plmn or r.plmn =~ /^${plmn:regex}$/)) |> keep(columns: [\"_time\", \"_value\"]) |> map(fn: (r) => ({r with _value: 1.0, _field: \"s\"})) |> group(columns: [\"_field\"]) |> sum()\nunion(tables: [sc, sw]) |> group() |> reduce(identity: {c: 0.0, s: 0.0}, fn: (r, accumulator) => ({c: if r._field == \"c\" then float(v: r._value) else accumulator.c, s: if r._field == \"s\" then float(v: r._value) else accumulator.s})) |> map(fn: (r) => ({prepnuti: r.s, uzavreno: r.c}))",
           "datasource": {
             "type": "influxdb",
             "uid": "${DS_INFLUX}"
@@ -2691,7 +2713,7 @@
           "calcs": [
             "lastNotNull"
           ],
-          "fields": "/^_value$/",
+          "fields": "",
           "values": false
         },
         "colorMode": "none",
@@ -2733,7 +2755,7 @@
       "targets": [
         {
           "refId": "A",
-          "query": "h = from(bucket: \"iot\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"telemetry\" and (r._field == \"health.rtt_avg_ms\" or r._field == \"health.rtt_max_ms\" or r._field == \"health.dns_ms\" or r._field == \"health.rtt_lost\" or r._field == \"health.rtt_sent\"))|> filter(fn: (r) => (not exists r.rat or r.rat =~ /^${rat:regex}$/) and (not exists r.plmn or r.plmn =~ /^${plmn:regex}$/)) |> filter(fn: (r) => exists r.plmn and exists r.rat) |> keep(columns: [\"_time\", \"_value\", \"_field\", \"plmn\", \"rat\"])\nmd = h |> filter(fn: (r) => r._field == \"health.rtt_avg_ms\" or r._field == \"health.rtt_max_ms\" or r._field == \"health.dns_ms\") |> group(columns: [\"plmn\", \"rat\", \"_field\"]) |> median()\nsm = h |> filter(fn: (r) => r._field == \"health.rtt_lost\" or r._field == \"health.rtt_sent\") |> group(columns: [\"plmn\", \"rat\", \"_field\"]) |> sum()\nunion(tables: [md, sm]) |> group(columns: [\"plmn\", \"rat\"]) |> reduce(identity: {rtt: 0.0, rtt_max: 0.0, dns: 0.0, lost: 0.0, sent: 0.0}, fn: (r, accumulator) => ({rtt: if r._field == \"health.rtt_avg_ms\" then float(v: r._value) else accumulator.rtt, rtt_max: if r._field == \"health.rtt_max_ms\" then float(v: r._value) else accumulator.rtt_max, dns: if r._field == \"health.dns_ms\" then float(v: r._value) else accumulator.dns, lost: if r._field == \"health.rtt_lost\" then float(v: r._value) else accumulator.lost, sent: if r._field == \"health.rtt_sent\" then float(v: r._value) else accumulator.sent})) |> group() |> map(fn: (r) => ({plmn: r.plmn, rat: r.rat, rtt_ms: r.rtt, rtt_max_ms: r.rtt_max, ztraty_pct: if r.sent > 0.0 then 100.0 * r.lost / r.sent else 0.0, dns_ms: r.dns, pingu: r.sent})) |> sort(columns: [\"plmn\", \"rat\"])",
+          "query": "h = from(bucket: \"iot\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r.device == \"${device}\") |> filter(fn: (r) => r._measurement == \"telemetry\" and (r._field == \"health.rtt_avg_ms\" or r._field == \"health.rtt_max_ms\" or r._field == \"health.dns_ms\" or r._field == \"health.rtt_lost\" or r._field == \"health.rtt_sent\"))|> filter(fn: (r) => (not exists r.rat or r.rat =~ /^${rat:regex}$/) and (not exists r.plmn or r.plmn =~ /^${plmn:regex}$/)) |> filter(fn: (r) => exists r.plmn and exists r.rat) |> keep(columns: [\"_time\", \"_value\", \"_field\", \"plmn\", \"rat\"])\nmd = h |> filter(fn: (r) => r._field == \"health.rtt_avg_ms\" or r._field == \"health.rtt_max_ms\" or r._field == \"health.dns_ms\") |> group(columns: [\"plmn\", \"rat\", \"_field\"]) |> median()\nsm = h |> filter(fn: (r) => r._field == \"health.rtt_lost\" or r._field == \"health.rtt_sent\") |> group(columns: [\"plmn\", \"rat\", \"_field\"]) |> sum()\nunion(tables: [md, sm]) |> group(columns: [\"plmn\", \"rat\"]) |> reduce(identity: {rtt: 0.0, rtt_max: 0.0, dns: 0.0, lost: 0.0, sent: 0.0}, fn: (r, accumulator) => ({rtt: if r._field == \"health.rtt_avg_ms\" then float(v: r._value) else accumulator.rtt, rtt_max: if r._field == \"health.rtt_max_ms\" then float(v: r._value) else accumulator.rtt_max, dns: if r._field == \"health.dns_ms\" then float(v: r._value) else accumulator.dns, lost: if r._field == \"health.rtt_lost\" then float(v: r._value) else accumulator.lost, sent: if r._field == \"health.rtt_sent\" then float(v: r._value) else accumulator.sent})) |> group() |> map(fn: (r) => ({plmn: r.plmn, rat: r.rat, rtt_ms: r.rtt, rtt_max_ms: r.rtt_max, ztraty_pct: if r.sent > 0.0 then 100.0 * r.lost / r.sent else 0.0, dns_ms: r.dns, pingu: r.sent})) |> sort(columns: [\"plmn\", \"rat\"])",
           "datasource": {
             "type": "influxdb",
             "uid": "${DS_INFLUX}"
@@ -2993,7 +3015,7 @@
       "targets": [
         {
           "refId": "A",
-          "query": "d = from(bucket: \"iot\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"telemetry\" and (r._field == \"dl.n_ok\" or r._field == \"dl.lat3_ms\" or r._field == \"dl.late\"))|> filter(fn: (r) => (not exists r.rat or r.rat =~ /^${rat:regex}$/) and (not exists r.plmn or r.plmn =~ /^${plmn:regex}$/)) |> filter(fn: (r) => exists r.plmn and exists r.rat) |> keep(columns: [\"_time\", \"_value\", \"_field\", \"plmn\", \"rat\"])\nok = d |> filter(fn: (r) => r._field == \"dl.n_ok\") |> map(fn: (r) => ({r with _value: if float(v: r._value) >= 3.0 then 100.0 else 0.0, _field: \"ok\"})) |> group(columns: [\"plmn\", \"rat\", \"_field\"]) |> mean()\nnn = d |> filter(fn: (r) => r._field == \"dl.n_ok\") |> map(fn: (r) => ({r with _value: 1.0, _field: \"n\"})) |> group(columns: [\"plmn\", \"rat\", \"_field\"]) |> sum()\nlt = d |> filter(fn: (r) => r._field == \"dl.lat3_ms\") |> group(columns: [\"plmn\", \"rat\", \"_field\"]) |> median()\nla = d |> filter(fn: (r) => r._field == \"dl.late\") |> group(columns: [\"plmn\", \"rat\", \"_field\"]) |> sum()\ntx = from(bucket: \"iot\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"dl_tx\" and r._field == \"n\" and r.ok == \"false\")|> filter(fn: (r) => (not exists r.rat or r.rat =~ /^${rat:regex}$/) and (not exists r.plmn or r.plmn =~ /^${plmn:regex}$/)) |> filter(fn: (r) => exists r.plmn and exists r.rat) |> keep(columns: [\"_time\", \"_value\", \"plmn\", \"rat\"]) |> map(fn: (r) => ({r with _field: \"txf\"})) |> group(columns: [\"plmn\", \"rat\", \"_field\"]) |> sum()\nunion(tables: [ok, nn, lt, la, tx]) |> group(columns: [\"plmn\", \"rat\"]) |> reduce(identity: {ok: 0.0, n: 0.0, lat3: 0.0, late: 0.0, txf: 0.0}, fn: (r, accumulator) => ({ok: if r._field == \"ok\" then float(v: r._value) else accumulator.ok, n: if r._field == \"n\" then float(v: r._value) else accumulator.n, lat3: if r._field == \"dl.lat3_ms\" then float(v: r._value) else accumulator.lat3, late: if r._field == \"dl.late\" then float(v: r._value) else accumulator.late, txf: if r._field == \"txf\" then float(v: r._value) else accumulator.txf})) |> filter(fn: (r) => r.n > 0.0 or r.txf > 0.0) |> group() |> map(fn: (r) => ({plmn: r.plmn, rat: r.rat, testu: r.n, uplnych_pct: r.ok, lat3_ms: r.lat3, pozdnich: r.late, chyby_odesilatele: r.txf})) |> sort(columns: [\"plmn\", \"rat\"])",
+          "query": "d = from(bucket: \"iot\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r.device == \"${device}\") |> filter(fn: (r) => r._measurement == \"telemetry\" and (r._field == \"dl.n_ok\" or r._field == \"dl.lat3_ms\" or r._field == \"dl.late\"))|> filter(fn: (r) => (not exists r.rat or r.rat =~ /^${rat:regex}$/) and (not exists r.plmn or r.plmn =~ /^${plmn:regex}$/)) |> filter(fn: (r) => exists r.plmn and exists r.rat) |> keep(columns: [\"_time\", \"_value\", \"_field\", \"plmn\", \"rat\"])\nok = d |> filter(fn: (r) => r._field == \"dl.n_ok\") |> map(fn: (r) => ({r with _value: if float(v: r._value) >= 3.0 then 100.0 else 0.0, _field: \"ok\"})) |> group(columns: [\"plmn\", \"rat\", \"_field\"]) |> mean()\nnn = d |> filter(fn: (r) => r._field == \"dl.n_ok\") |> map(fn: (r) => ({r with _value: 1.0, _field: \"n\"})) |> group(columns: [\"plmn\", \"rat\", \"_field\"]) |> sum()\nlt = d |> filter(fn: (r) => r._field == \"dl.lat3_ms\") |> group(columns: [\"plmn\", \"rat\", \"_field\"]) |> median()\nla = d |> filter(fn: (r) => r._field == \"dl.late\") |> group(columns: [\"plmn\", \"rat\", \"_field\"]) |> sum()\ntx = from(bucket: \"iot\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r.device == \"${device}\") |> filter(fn: (r) => r._measurement == \"dl_tx\" and r._field == \"n\" and r.ok == \"false\")|> filter(fn: (r) => (not exists r.rat or r.rat =~ /^${rat:regex}$/) and (not exists r.plmn or r.plmn =~ /^${plmn:regex}$/)) |> filter(fn: (r) => exists r.plmn and exists r.rat) |> keep(columns: [\"_time\", \"_value\", \"plmn\", \"rat\"]) |> map(fn: (r) => ({r with _field: \"txf\"})) |> group(columns: [\"plmn\", \"rat\", \"_field\"]) |> sum()\nunion(tables: [ok, nn, lt, la, tx]) |> group(columns: [\"plmn\", \"rat\"]) |> reduce(identity: {ok: 0.0, n: 0.0, lat3: 0.0, late: 0.0, txf: 0.0}, fn: (r, accumulator) => ({ok: if r._field == \"ok\" then float(v: r._value) else accumulator.ok, n: if r._field == \"n\" then float(v: r._value) else accumulator.n, lat3: if r._field == \"dl.lat3_ms\" then float(v: r._value) else accumulator.lat3, late: if r._field == \"dl.late\" then float(v: r._value) else accumulator.late, txf: if r._field == \"txf\" then float(v: r._value) else accumulator.txf})) |> filter(fn: (r) => r.n > 0.0 or r.txf > 0.0) |> group() |> map(fn: (r) => ({plmn: r.plmn, rat: r.rat, testu: r.n, uplnych_pct: r.ok, lat3_ms: r.lat3, pozdnich: r.late, chyby_odesilatele: r.txf})) |> sort(columns: [\"plmn\", \"rat\"])",
           "datasource": {
             "type": "influxdb",
             "uid": "${DS_INFLUX}"
@@ -3271,7 +3293,7 @@
       "targets": [
         {
           "refId": "A",
-          "query": "d = from(bucket: \"iot\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"telemetry\" and (r._field == \"dl.idle\" or r._field == \"dl.idle_ms\"))|> filter(fn: (r) => (not exists r.rat or r.rat =~ /^${rat:regex}$/) and (not exists r.plmn or r.plmn =~ /^${plmn:regex}$/)) |> filter(fn: (r) => exists r.plmn and exists r.rat) |> keep(columns: [\"_time\", \"_value\", \"_field\", \"plmn\", \"rat\"])\nst = d |> filter(fn: (r) => r._field == \"dl.idle\") |> map(fn: (r) => ({r with _field: string(v: r._value), _value: 1.0})) |> group(columns: [\"plmn\", \"rat\", \"_field\"]) |> sum()\nms = d |> filter(fn: (r) => r._field == \"dl.idle_ms\") |> group(columns: [\"plmn\", \"rat\", \"_field\"]) |> median()\nunion(tables: [st, ms]) |> group(columns: [\"plmn\", \"rat\"]) |> reduce(identity: {ok: 0.0, to: 0.0, nat: 0.0, rrc: 0.0, ms: -999999.0}, fn: (r, accumulator) => ({ok: if r._field == \"ok\" then float(v: r._value) else accumulator.ok, to: if r._field == \"timeout\" then float(v: r._value) else accumulator.to, nat: if r._field == \"nat_limit\" then float(v: r._value) else accumulator.nat, rrc: if r._field == \"rrc_still\" then float(v: r._value) else accumulator.rrc, ms: if r._field == \"dl.idle_ms\" then float(v: r._value) else accumulator.ms})) |> group() |> map(fn: (r) => ({plmn: r.plmn, rat: r.rat, idle_testu: r.ok + r.to + r.nat + r.rrc, idle_ok: r.ok, idle_ms: r.ms, idle_timeout: r.to, idle_rrc: r.rrc, idle_nat: r.nat})) |> sort(columns: [\"plmn\", \"rat\"])",
+          "query": "d = from(bucket: \"iot\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r.device == \"${device}\") |> filter(fn: (r) => r._measurement == \"telemetry\" and (r._field == \"dl.idle\" or r._field == \"dl.idle_ms\"))|> filter(fn: (r) => (not exists r.rat or r.rat =~ /^${rat:regex}$/) and (not exists r.plmn or r.plmn =~ /^${plmn:regex}$/)) |> filter(fn: (r) => exists r.plmn and exists r.rat) |> keep(columns: [\"_time\", \"_value\", \"_field\", \"plmn\", \"rat\"])\nst = d |> filter(fn: (r) => r._field == \"dl.idle\") |> map(fn: (r) => ({r with _field: string(v: r._value), _value: 1.0})) |> group(columns: [\"plmn\", \"rat\", \"_field\"]) |> sum()\nms = d |> filter(fn: (r) => r._field == \"dl.idle_ms\") |> group(columns: [\"plmn\", \"rat\", \"_field\"]) |> median()\nunion(tables: [st, ms]) |> group(columns: [\"plmn\", \"rat\"]) |> reduce(identity: {ok: 0.0, to: 0.0, nat: 0.0, rrc: 0.0, ms: -999999.0}, fn: (r, accumulator) => ({ok: if r._field == \"ok\" then float(v: r._value) else accumulator.ok, to: if r._field == \"timeout\" then float(v: r._value) else accumulator.to, nat: if r._field == \"nat_limit\" then float(v: r._value) else accumulator.nat, rrc: if r._field == \"rrc_still\" then float(v: r._value) else accumulator.rrc, ms: if r._field == \"dl.idle_ms\" then float(v: r._value) else accumulator.ms})) |> group() |> map(fn: (r) => ({plmn: r.plmn, rat: r.rat, idle_testu: r.ok + r.to + r.nat + r.rrc, idle_ok: r.ok, idle_ms: r.ms, idle_timeout: r.to, idle_rrc: r.rrc, idle_nat: r.nat})) |> sort(columns: [\"plmn\", \"rat\"])",
           "datasource": {
             "type": "influxdb",
             "uid": "${DS_INFLUX}"
@@ -3564,7 +3586,7 @@
       "targets": [
         {
           "refId": "A",
-          "query": "from(bucket: \"iot\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"nat_probe\" and (r._field == \"ok_max_s\" or r._field == \"fail_min_s\"))|> filter(fn: (r) => (not exists r.rat or r.rat =~ /^${rat:regex}$/) and (not exists r.plmn or r.plmn =~ /^${plmn:regex}$/)) |> filter(fn: (r) => exists r.plmn and exists r.rat) |> keep(columns: [\"_time\", \"_value\", \"_field\", \"plmn\", \"rat\"]) |> group(columns: [\"plmn\", \"rat\", \"_time\"]) |> reduce(identity: {ok: -999999.0, bad: -999999.0}, fn: (r, accumulator) => ({ok: if r._field == \"ok_max_s\" then float(v: r._value) else accumulator.ok, bad: if r._field == \"fail_min_s\" then float(v: r._value) else accumulator.bad})) |> group() |> map(fn: (r) => ({_time: r._time, plmn: r.plmn, rat: r.rat, ok_max_s: r.ok, fail_min_s: r.bad})) |> sort(columns: [\"_time\"], desc: true)",
+          "query": "from(bucket: \"iot\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r.device == \"${device}\") |> filter(fn: (r) => r._measurement == \"nat_probe\" and (r._field == \"ok_max_s\" or r._field == \"fail_min_s\"))|> filter(fn: (r) => (not exists r.rat or r.rat =~ /^${rat:regex}$/) and (not exists r.plmn or r.plmn =~ /^${plmn:regex}$/)) |> filter(fn: (r) => exists r.plmn and exists r.rat) |> keep(columns: [\"_time\", \"_value\", \"_field\", \"plmn\", \"rat\"]) |> group(columns: [\"plmn\", \"rat\", \"_time\"]) |> reduce(identity: {ok: -999999.0, bad: -999999.0}, fn: (r, accumulator) => ({ok: if r._field == \"ok_max_s\" then float(v: r._value) else accumulator.ok, bad: if r._field == \"fail_min_s\" then float(v: r._value) else accumulator.bad})) |> group() |> map(fn: (r) => ({_time: r._time, plmn: r.plmn, rat: r.rat, ok_max_s: r.ok, fail_min_s: r.bad})) |> sort(columns: [\"_time\"], desc: true)",
           "datasource": {
             "type": "influxdb",
             "uid": "${DS_INFLUX}"
