@@ -70,7 +70,7 @@ je ukládá do databáze InfluxDB, ze které čte Grafana.
 
 ## Fáze 1: prototyp
 
-<img src="docs/img/prototyp.jpg" width="360" align="right" alt="Prototyp na vývojových modulech">
+<img src="docs/img/prototyp.jpg" width="400" align="right" alt="Prototyp na vývojových modulech">
 
 Prototyp z vývojových modulů na nepájivém poli měří od 3. 9. 2026. Ověřil měřicí metody
 v reálné síti a naměřil data pro semestrální práci. Střídá čtyři kombinace operátora
