@@ -83,7 +83,7 @@ spotřebu ve spánku ale nezměří.
 - firmware [`fw/fw11`](fw/fw11) (popis v kapitole 3) a [`fw/fw12`](fw/fw12) (data v kapitole 4)
 - grafy a data [`grafy`](grafy)
 
-<br clear="right">
+<br clear="right"><br>
 
 <p align="center">
   <img src="docs/img/proud_psm.png" width="720" alt="Průběh proudu při přechodu do PSM"><br>
@@ -98,13 +98,13 @@ spotřebu ve spánku ale nezměří.
 karty jde celou odpojit a INA228 v ní měří jen odběr karty, ne zbytku zařízení. Pro měření
 v dalších větvích jsou na desce propojky.
 
-První kus byl oživen v prosinci 2026 a od 26. 12. na něm běží firmware 12.2.
+První kus byl oživen v prosinci 2026 a od 26. 12. posílá data do cloudu.
 
 - schéma [v PDF](hw/faze2/schema_2A.pdf), projekt pro KiCad 10 [`hw/faze2`](hw/faze2)
 - [soupiska součástek](hw/faze2/soupiska_2A.csv)
 - skripty, kterými byla deska oživena a změřena [`tools/bringup_2a`](tools/bringup_2a)
 
-<br clear="right">
+<br clear="right"><br>
 
 ## Fáze 3: testování
 
